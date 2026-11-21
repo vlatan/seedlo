@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 
+	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"charm.land/lipgloss/v2/table"
@@ -21,8 +22,10 @@ var (
 )
 
 type model struct {
-	rows  [][]string
-	table *table.Table
+	rows     [][]string
+	table    *table.Table
+	input    textinput.Model
+	quitting bool
 }
 
 func newModel() model {
@@ -33,6 +36,7 @@ func newModel() model {
 			{"Japanese", "こんにちは", "やあ"},
 			{"Russian", "Здравствуйте", "Привет"},
 			{"Spanish", "Hola", "¿Qué tal?"},
+			{"English", "You look absolutely fabulous.", "How's it going?"},
 		},
 	}
 
@@ -53,29 +57,66 @@ func newModel() model {
 		Rows(m.rows...).
 		Wrap(true)
 
-	m.table.Row("English", "You look absolutely fabulous.", "How's it going?")
+	ti := textinput.New()
+	ti.Placeholder = "magnet or .torrent ..."
+	ti.SetVirtualCursor(false)
+	ti.Focus()
+	ti.CharLimit = 256
+	m.input = ti
 
 	return m
 }
 
-func (m model) Init() tea.Cmd { return nil }
+func (m model) Init() tea.Cmd {
+	return textinput.Blink
+}
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
-		if msg.String() == "q" || msg.String() == "ctrl+c" {
+		switch msg.String() {
+		case "enter", "ctrl+c", "esc":
+			m.quitting = true
 			return m, tea.Quit
 		}
 	case tea.WindowSizeMsg:
 		m.table = m.table.Width(msg.Width).Height(msg.Height - 2)
 	}
 
-	return m, nil
+	var cmd tea.Cmd
+	m.input, cmd = m.input.Update(msg)
+
+	return m, cmd
 }
 
 func (m model) View() tea.View {
-	return tea.NewView(m.table.Render())
+
+	str := m.table.Render() + "\n"
+
+	var c *tea.Cursor
+	if !m.input.VirtualCursor() {
+		c = m.input.Cursor()
+		c.Y += lipgloss.Height(str + m.headerView())
+	}
+
+	str += lipgloss.JoinVertical(lipgloss.Top, m.headerView(), m.input.View(), m.footerView())
+	if m.quitting {
+		str += "\n"
+	}
+
+	v := tea.NewView(str)
+	v.Cursor = c
+
+	return v
+}
+
+func (m model) headerView() string {
+	return "Enter magnet link or .torrent filepath"
+}
+
+func (m model) footerView() string {
+	return "\n(esc to quit)"
 }
 
 func main() {
