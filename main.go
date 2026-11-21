@@ -107,6 +107,7 @@ func (m model) View() tea.View {
 
 	v := tea.NewView(str)
 	v.Cursor = c
+	v.AltScreen = true
 
 	return v
 }
