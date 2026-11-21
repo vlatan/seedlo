@@ -30,13 +30,11 @@ type model struct {
 }
 
 func newModel() model {
-
 	ti := textinput.New()
 	ti.Placeholder = "magnet or .torrent ..."
 	ti.SetVirtualCursor(false)
 	ti.Focus()
 	ti.CharLimit = 256
-
 	return model{input: ti}
 }
 
@@ -55,7 +53,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.quitting = true
 			return m, tea.Quit
 		case "enter":
-			m.rows = append(m.rows, []string{m.input.View(), "n/a", "n/a"})
+			m.rows = append(m.rows, []string{m.input.Value(), "n/a", "n/a"})
+			m.input.Reset()
 			return m, cmd
 		}
 	case tea.WindowSizeMsg:
