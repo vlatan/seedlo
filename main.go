@@ -1,16 +1,13 @@
 package main
 
 import (
+	"fmt"
+	"os"
+
+	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"charm.land/lipgloss/v2/table"
 )
-
-var rows = [][]string{
-	{"Chinese", "您好", "你好"},
-	{"Japanese", "こんにちは", "やあ"},
-	{"Russian", "Здравствуйте", "Привет"},
-	{"Spanish", "Hola", "¿Qué tal?"},
-}
 
 var (
 	purple    = lipgloss.Color("99")
@@ -18,14 +15,28 @@ var (
 	lightGray = lipgloss.Color("241")
 
 	headerStyle  = lipgloss.NewStyle().Foreground(purple).Bold(true).Align(lipgloss.Center)
-	cellStyle    = lipgloss.NewStyle().Padding(0, 1).Width(34)
+	cellStyle    = lipgloss.NewStyle().Padding(0, 1)
 	oddRowStyle  = cellStyle.Foreground(gray)
 	evenRowStyle = cellStyle.Foreground(lightGray)
 )
 
-func main() {
+type model struct {
+	rows  [][]string
+	table *table.Table
+}
 
-	t := table.New().
+func newModel() model {
+
+	m := model{
+		rows: [][]string{
+			{"Chinese", "您好", "你好"},
+			{"Japanese", "こんにちは", "やあ"},
+			{"Russian", "Здравствуйте", "Привет"},
+			{"Spanish", "Hola", "¿Qué tal?"},
+		},
+	}
+
+	m.table = table.New().
 		Border(lipgloss.NormalBorder()).
 		BorderStyle(lipgloss.NewStyle().Foreground(purple)).
 		StyleFunc(func(row, _ int) lipgloss.Style {
@@ -39,10 +50,37 @@ func main() {
 			}
 		}).
 		Headers("LANGUAGE", "FORMAL", "INFORMAL").
-		Rows(rows...)
+		Rows(m.rows...).
+		Wrap(true)
 
-	t.Row("English", "You look absolutely fabulous.", "How's it going?")
+	m.table.Row("English", "You look absolutely fabulous.", "How's it going?")
 
-	lipgloss.Println(t)
+	return m
+}
 
+func (m model) Init() tea.Cmd { return nil }
+
+func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+
+	switch msg := msg.(type) {
+	case tea.KeyPressMsg:
+		if msg.String() == "q" || msg.String() == "ctrl+c" {
+			return m, tea.Quit
+		}
+	case tea.WindowSizeMsg:
+		m.table = m.table.Width(msg.Width).Height(msg.Height - 2)
+	}
+
+	return m, nil
+}
+
+func (m model) View() tea.View {
+	return tea.NewView(m.table.Render())
+}
+
+func main() {
+	if _, err := tea.NewProgram(newModel()).Run(); err != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
 }
