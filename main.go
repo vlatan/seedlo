@@ -22,49 +22,22 @@ var (
 )
 
 type model struct {
+	width    int
+	height   int
 	rows     [][]string
-	table    *table.Table
 	input    textinput.Model
 	quitting bool
 }
 
 func newModel() model {
 
-	m := model{
-		rows: [][]string{
-			{"Chinese", "您好", "你好"},
-			{"Japanese", "こんにちは", "やあ"},
-			{"Russian", "Здравствуйте", "Привет"},
-			{"Spanish", "Hola", "¿Qué tal?"},
-			{"English", "You look absolutely fabulous.", "How's it going?"},
-		},
-	}
-
-	m.table = table.New().
-		Border(lipgloss.NormalBorder()).
-		BorderStyle(lipgloss.NewStyle().Foreground(purple)).
-		StyleFunc(func(row, _ int) lipgloss.Style {
-			switch {
-			case row == table.HeaderRow:
-				return headerStyle
-			case row%2 == 0:
-				return evenRowStyle
-			default:
-				return oddRowStyle
-			}
-		}).
-		Headers("LANGUAGE", "FORMAL", "INFORMAL").
-		Rows(m.rows...).
-		Wrap(true)
-
 	ti := textinput.New()
 	ti.Placeholder = "magnet or .torrent ..."
 	ti.SetVirtualCursor(false)
 	ti.Focus()
 	ti.CharLimit = 256
-	m.input = ti
 
-	return m
+	return model{input: ti}
 }
 
 func (m model) Init() tea.Cmd {
@@ -73,26 +46,54 @@ func (m model) Init() tea.Cmd {
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
+	var cmd tea.Cmd
+
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
 		switch msg.String() {
-		case "enter", "ctrl+c", "esc":
+		case "ctrl+c", "esc":
 			m.quitting = true
 			return m, tea.Quit
+		case "enter":
+			m.rows = append(m.rows, []string{m.input.View(), "n/a", "n/a"})
+			return m, cmd
 		}
 	case tea.WindowSizeMsg:
-		m.table = m.table.Width(msg.Width).Height(msg.Height - 2)
+		m.width, m.height = msg.Width, msg.Height-2
 	}
 
-	var cmd tea.Cmd
 	m.input, cmd = m.input.Update(msg)
-
 	return m, cmd
 }
 
 func (m model) View() tea.View {
 
-	str := m.table.Render() + "\n"
+	var str string
+	if len(m.rows) > 0 {
+		str = table.New().
+			Border(lipgloss.NormalBorder()).
+			BorderStyle(lipgloss.NewStyle().Foreground(purple)).
+			StyleFunc(func(row, _ int) lipgloss.Style {
+				switch {
+				case row == table.HeaderRow:
+					return headerStyle
+				case row%2 == 0:
+					return evenRowStyle
+				default:
+					return oddRowStyle
+				}
+			}).
+			Width(m.width).
+			Height(m.height).
+			Headers("LANGUAGE", "FORMAL", "INFORMAL").
+			Rows(m.rows...).
+			Wrap(true).
+			Render()
+
+		if len(str) > 0 {
+			str += "\n"
+		}
+	}
 
 	var c *tea.Cursor
 	if !m.input.VirtualCursor() {
