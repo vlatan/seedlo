@@ -53,6 +53,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.quitting = true
 			return m, tea.Quit
 		case "enter":
+			// TODO: Validate the entry
 			m.rows = append(m.rows, []string{m.input.Value(), "n/a", "n/a"})
 			m.input.Reset()
 			return m, cmd
