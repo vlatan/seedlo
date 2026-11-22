@@ -77,13 +77,15 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch msg.String() {
 		case "ctrl+c":
 			m.quitting = true
-			m.session.Close()
+			if err := m.session.StopAll(); err != nil {
+				m.err = err
+			}
 			return m, tea.Quit
 		case "enter":
 			tor, err := m.session.AddURI(m.input.Value(), nil)
 			if err != nil {
 				m.err = err
-				return m, func() tea.Msg { return errMsg{err} }
+				return m, cmd
 			}
 
 			m.torrents[len(m.rows)] = tor
@@ -147,6 +149,11 @@ func (m model) View() tea.View {
 		str += "\n"
 	}
 
+	if m.err != nil {
+		str += lipgloss.NewStyle().SetString("\n" + m.err.Error()).Foreground(lipgloss.Red).Render()
+		m.err = nil
+	}
+
 	v := tea.NewView(str)
 	v.AltScreen = true
 
@@ -163,18 +170,16 @@ func run() error {
 
 	cfg := torrent.DefaultConfig // don't pass a zero-value Config
 	cfg.CustomLogHandler = clog.NewFileHandler(f)
-
 	ses, err := torrent.NewSession(cfg)
 	if err != nil {
 		return err
 	}
+	defer ses.Close()
 
 	m := initialModel(ses)
-	if _, err := tea.NewProgram(m).Run(); err != nil {
-		return err
-	}
+	_, err = tea.NewProgram(m).Run()
 
-	return nil
+	return err
 }
 
 func main() {
