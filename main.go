@@ -35,7 +35,7 @@ func newModel() model {
 	ti.SetVirtualCursor(false)
 	ti.Focus()
 	ti.CharLimit = 256
-	return model{input: ti}
+	return model{width: 100, input: ti}
 }
 
 func (m model) Init() tea.Cmd {
@@ -59,7 +59,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, cmd
 		}
 	case tea.WindowSizeMsg:
-		m.width, m.height = msg.Width, msg.Height-2
+		m.width, m.height = min(m.width, msg.Width), msg.Height-2
 	}
 
 	m.input, cmd = m.input.Update(msg)
@@ -98,10 +98,19 @@ func (m model) View() tea.View {
 	var c *tea.Cursor
 	if !m.input.VirtualCursor() {
 		c = m.input.Cursor()
-		c.Y += lipgloss.Height(str + m.headerView())
+		c.Y += lipgloss.Height(str)
+		c.Position.X += 1 // left padding (1)
 	}
 
-	str += lipgloss.JoinVertical(lipgloss.Top, m.headerView(), m.input.View(), m.footerView())
+	str += table.New().
+		Border(lipgloss.NormalBorder()).
+		BorderStyle(lipgloss.NewStyle().Foreground(lipgloss.Yellow)).
+		Width(m.width).
+		Height(m.height).
+		Rows([]string{m.input.View()}).
+		Wrap(true).
+		Render()
+
 	if m.quitting {
 		str += "\n"
 	}
@@ -111,14 +120,6 @@ func (m model) View() tea.View {
 	v.AltScreen = true
 
 	return v
-}
-
-func (m model) headerView() string {
-	return "Enter magnet link or .torrent filepath"
-}
-
-func (m model) footerView() string {
-	return "\n(esc to quit)"
 }
 
 func main() {
