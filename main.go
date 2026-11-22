@@ -153,12 +153,11 @@ func (m model) View() tea.View {
 	return v
 }
 
-func main() {
+func run() error {
 
 	f, err := tea.LogToFile("log.out", "debug")
 	if err != nil {
-		fmt.Println("fatal:", err)
-		os.Exit(1)
+		return err
 	}
 	defer f.Close()
 
@@ -167,13 +166,20 @@ func main() {
 
 	ses, err := torrent.NewSession(cfg)
 	if err != nil {
-		fmt.Println("fatal:", err)
-		os.Exit(1)
+		return err
 	}
 
 	m := initialModel(ses)
 	if _, err := tea.NewProgram(m).Run(); err != nil {
-		fmt.Println("fatal:", err)
+		return err
+	}
+
+	return nil
+}
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
 	}
 }
