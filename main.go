@@ -31,7 +31,7 @@ type model struct {
 
 func newModel() model {
 	ti := textinput.New()
-	ti.Placeholder = "magnet ling or .torrent file path ..."
+	ti.Placeholder = "magnet link or .torrent file path ..."
 	ti.SetVirtualCursor(false)
 	ti.Focus()
 	ti.CharLimit = 256
