@@ -119,7 +119,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m model) View() tea.View {
 
-	tableWidth := min(maxTableWidth, m.width)
+	tableWidth := min(maxTableWidth, m.width-6)
 
 	var str string
 	if len(m.rows) > 0 {
