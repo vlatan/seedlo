@@ -4,6 +4,6 @@ https://github.com/cenkalti/rain
 https://github.com/anacrolix/torrent
 
 - Provide custom dirs
-- Catch errors
-- Implement tick signal for all torrents
+- ListAllTorrents from session does not give the same order always
+  So either we need to sort this by percentage done or some other metric or maintian our duplicate state
 - Prevent duplicate torrents on enter - probably compare hash

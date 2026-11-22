@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"time"
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
@@ -63,6 +64,12 @@ func makeRow(tor *torrent.Torrent) []string {
 	}
 }
 
+type tickMsg time.Time
+
+func tick() tea.Cmd {
+	return tea.Tick(time.Second, func(t time.Time) tea.Msg { return tickMsg(t) })
+}
+
 func initialModel(ses *torrent.Session) model {
 
 	m := model{session: ses}
@@ -81,7 +88,7 @@ func initialModel(ses *torrent.Session) model {
 }
 
 func (m model) Init() tea.Cmd {
-	return textinput.Blink
+	return tea.Batch(textinput.Blink, tick())
 }
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -108,6 +115,12 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
+	case tickMsg:
+		m.rows = [][]string{}
+		for _, tor := range m.session.ListTorrents() {
+			m.rows = append(m.rows, makeRow(tor))
+		}
+		return m, tick()
 	case errMsg:
 		m.err = msg
 		return m, cmd
