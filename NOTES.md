@@ -3,7 +3,7 @@ https://github.com/charmbracelet/bubbletea/tree/main/examples
 https://github.com/cenkalti/rain
 https://github.com/anacrolix/torrent
 
-- Redirect logs to file
 - Provide custom dirs
 - Catch errors
-- Prevent duplicate torrents - probably compare hash
+- Implement tick signal for all torrents
+- Prevent duplicate torrents on enter - probably compare hash
