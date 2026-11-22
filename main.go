@@ -14,12 +14,13 @@ import (
 )
 
 var (
-	purple    = lipgloss.Color("99")
-	gray      = lipgloss.Color("245")
-	lightGray = lipgloss.Color("241")
+	maxTableWidth = 120
+	purple        = lipgloss.Color("99")
+	gray          = lipgloss.Color("245")
+	lightGray     = lipgloss.Color("241")
 
 	headerStyle  = lipgloss.NewStyle().Foreground(purple).Bold(true).Align(lipgloss.Center)
-	cellStyle    = lipgloss.NewStyle().Padding(0, 1)
+	cellStyle    = lipgloss.NewStyle().Padding(0, 1).AlignVertical(lipgloss.Center)
 	oddRowStyle  = cellStyle.Foreground(gray)
 	evenRowStyle = cellStyle.Foreground(lightGray)
 )
@@ -74,9 +75,7 @@ func initialModel(ses *torrent.Session) model {
 	ti.Placeholder = "magnet link ..."
 	ti.Focus()
 	ti.CharLimit = 1024
-
 	m.input = ti
-	m.width = 150
 
 	return m
 }
@@ -108,7 +107,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, cmd
 		}
 	case tea.WindowSizeMsg:
-		m.width, m.height = min(m.width, msg.Width), msg.Height-2
+		m.width, m.height = msg.Width, msg.Height
 	case errMsg:
 		m.err = msg
 		return m, cmd
@@ -119,6 +118,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m model) View() tea.View {
+
+	tableWidth := min(maxTableWidth, m.width)
 
 	var str string
 	if len(m.rows) > 0 {
@@ -135,38 +136,39 @@ func (m model) View() tea.View {
 					return oddRowStyle
 				}
 			}).
-			Width(m.width).
-			Height(m.height).
+			Width(tableWidth).
 			Headers("NAME", "STATUS", "SIZE", "DOWNLOADED", "PEERS", "ETA").
 			Rows(m.rows...).
 			Wrap(true).
 			Render()
-
-		if len(str) > 0 {
-			str += "\n"
-		}
 	}
 
-	str += table.New().
+	input := table.New().
 		Border(lipgloss.RoundedBorder()).
 		BorderStyle(lipgloss.NewStyle().Foreground(lipgloss.Yellow)).
 		StyleFunc(func(_, _ int) lipgloss.Style {
 			return lipgloss.NewStyle().Padding(0, 1)
 		}).
-		Width(m.width).
-		Height(m.height).
+		Width(tableWidth).
 		Rows([]string{m.input.View()}).
 		Wrap(true).
 		Render()
 
-	if m.quitting {
-		str += "\n"
-	}
+	str = lipgloss.JoinVertical(lipgloss.Left, str, input)
 
 	if m.err != nil {
-		msg := "\n" + m.err.Error()
-		str += lipgloss.NewStyle().SetString(msg).Foreground(lipgloss.Red).Render()
-		m.err = nil
+		errLine := lipgloss.NewStyle().
+			Foreground(lipgloss.Red).
+			Width(tableWidth).
+			Align(lipgloss.Left).
+			Render(m.err.Error())
+		str = lipgloss.JoinVertical(lipgloss.Left, str, errLine)
+	}
+
+	str = lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, str)
+
+	if m.quitting {
+		str += "\n"
 	}
 
 	v := tea.NewView(str)
