@@ -8,6 +8,8 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"charm.land/lipgloss/v2/table"
+	clog "github.com/cenkalti/log"
+	"github.com/cenkalti/rain/v2/torrent"
 )
 
 var (
@@ -21,20 +23,45 @@ var (
 	evenRowStyle = cellStyle.Foreground(lightGray)
 )
 
+type errMsg struct{ err error }
+
+func (e errMsg) Error() string { return e.err.Error() }
+
 type model struct {
+	session  *torrent.Session
 	width    int
 	height   int
 	rows     [][]string
+	torrents map[int]*torrent.Torrent
 	input    textinput.Model
 	quitting bool
+	err      error
 }
 
-func newModel() model {
+func initialModel(ses *torrent.Session) model {
+
+	m := model{
+		session:  ses,
+		torrents: make(map[int]*torrent.Torrent),
+	}
+
+	for i, tor := range m.session.ListTorrents() {
+		m.torrents[i] = tor
+		s := tor.Stats()
+		completed := fmt.Sprintf("%d", s.Bytes.Completed)
+		peers := fmt.Sprintf("%d", s.Peers.Total)
+		m.rows = append(m.rows, []string{s.Name, s.Status.String(), completed, peers})
+	}
+
 	ti := textinput.New()
-	ti.Placeholder = "magnet link or .torrent file path ..."
+	ti.Placeholder = "magnet link ..."
 	ti.Focus()
 	ti.CharLimit = 1024
-	return model{width: 100, input: ti}
+
+	m.input = ti
+	m.width = 150
+
+	return m
 }
 
 func (m model) Init() tea.Cmd {
@@ -48,12 +75,22 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
 		switch msg.String() {
-		case "ctrl+c", "esc":
+		case "ctrl+c":
 			m.quitting = true
+			m.session.Close()
 			return m, tea.Quit
 		case "enter":
-			// TODO: Validate the entry
-			m.rows = append(m.rows, []string{m.input.Value(), "n/a", "n/a"})
+			tor, err := m.session.AddURI(m.input.Value(), nil)
+			if err != nil {
+				m.err = err
+				return m, func() tea.Msg { return errMsg{err} }
+			}
+
+			m.torrents[len(m.rows)] = tor
+			s := tor.Stats()
+			completed := fmt.Sprintf("%d", s.Bytes.Completed)
+			peers := fmt.Sprintf("%d", s.Peers.Total)
+			m.rows = append(m.rows, []string{s.Name, s.Status.String(), completed, peers})
 			m.input.Reset()
 			return m, cmd
 		}
@@ -84,7 +121,7 @@ func (m model) View() tea.View {
 			}).
 			Width(m.width).
 			Height(m.height).
-			Headers("LANGUAGE", "FORMAL", "INFORMAL").
+			Headers("NAME", "STATUS", "DOWNLOADED", "PEERS").
 			Rows(m.rows...).
 			Wrap(true).
 			Render()
@@ -117,8 +154,26 @@ func (m model) View() tea.View {
 }
 
 func main() {
-	if _, err := tea.NewProgram(newModel()).Run(); err != nil {
-		fmt.Println(err)
+
+	f, err := tea.LogToFile("log.out", "debug")
+	if err != nil {
+		fmt.Println("fatal:", err)
+		os.Exit(1)
+	}
+	defer f.Close()
+
+	cfg := torrent.DefaultConfig // don't pass a zero-value Config
+	cfg.CustomLogHandler = clog.NewFileHandler(f)
+
+	ses, err := torrent.NewSession(cfg)
+	if err != nil {
+		fmt.Println("fatal:", err)
+		os.Exit(1)
+	}
+
+	m := initialModel(ses)
+	if _, err := tea.NewProgram(m).Run(); err != nil {
+		fmt.Println("fatal:", err)
 		os.Exit(1)
 	}
 }
