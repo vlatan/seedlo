@@ -53,15 +53,15 @@ func makeRow(tor *torrent.Torrent) []string {
 		eta = s.ETA.String()
 	}
 
-	var progress int64
+	var progress float64
 	if s.Bytes.Total > 0 {
-		progress = s.Bytes.Completed / s.Bytes.Total * 100
+		progress = (float64(s.Bytes.Completed) / float64(s.Bytes.Total)) * 100
 	}
 
 	return []string{
 		s.Name,
 		hb(s.Bytes.Total),
-		fmt.Sprintf("%s (%d%%)", hb(s.Bytes.Completed), progress),
+		fmt.Sprintf("%s (%.2f%%)", hb(s.Bytes.Completed), progress),
 		s.Status.String(),
 		fmt.Sprintf("%d", s.Peers.Total),
 		fmt.Sprintf("%d", s.Speed.Download),

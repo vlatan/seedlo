@@ -9,4 +9,6 @@ https://github.com/anacrolix/torrent
 - Maybe send gathering torrents stats on tick to cmd and then apply the stats on catched stats message
 - When adding new torrent the last column is broken, table resizes
 - The stats of the torrents on start are wrong when all torrents are stopped
+- Humanize up/down speed
+- The cells' content wraps
 - Prevent duplicate torrents when adding - probably compare hash
