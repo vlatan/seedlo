@@ -6,5 +6,7 @@ https://github.com/anacrolix/torrent
 - Provide custom dirs
 - ListAllTorrents from session does not give the same order always
   We need to maintian our duplicate state, and push 100% to top maybe
-- Maybe send gathering torrents stats on tick to message and then apply the stats on catched stats message
+- Maybe send gathering torrents stats on tick to cmd and then apply the stats on catched stats message
+- When adding new torrent the last column is broken, table resizes
+- The stats of the torrents on start are wrong when all torrents are stopped
 - Prevent duplicate torrents when adding - probably compare hash
