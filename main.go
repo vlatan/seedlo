@@ -158,7 +158,6 @@ func (m model) View() tea.View {
 			Width(tableWidth).
 			Headers("NAME", "SIZE", "PROGRESS", "STATUS", "PEERS", "DOWN SPEED", "UP SPEED", "ETA").
 			Rows(m.rows...).
-			Wrap(true).
 			Render()
 	}
 
@@ -170,7 +169,6 @@ func (m model) View() tea.View {
 		}).
 		Width(tableWidth).
 		Rows([]string{m.input.View()}).
-		Wrap(true).
 		Render()
 
 	str = lipgloss.JoinVertical(lipgloss.Left, str, input)
