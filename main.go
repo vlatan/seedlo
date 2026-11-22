@@ -10,6 +10,7 @@ import (
 	"charm.land/lipgloss/v2/table"
 	clog "github.com/cenkalti/log"
 	"github.com/cenkalti/rain/v2/torrent"
+	"github.com/dustin/go-humanize"
 )
 
 var (
@@ -32,25 +33,41 @@ type model struct {
 	width    int
 	height   int
 	rows     [][]string
-	torrents map[int]*torrent.Torrent
 	input    textinput.Model
 	quitting bool
 	err      error
 }
 
-func initialModel(ses *torrent.Session) model {
+func hb(n int64) string {
+	return humanize.Bytes(uint64(max(0, n)))
+}
 
-	m := model{
-		session:  ses,
-		torrents: make(map[int]*torrent.Torrent),
+func makeRow(tor *torrent.Torrent) []string {
+
+	s := tor.Stats()
+	peers := fmt.Sprintf("%d", s.Peers.Total)
+
+	var eta string
+	if s.ETA != nil {
+		eta = s.ETA.String()
 	}
 
-	for i, tor := range m.session.ListTorrents() {
-		m.torrents[i] = tor
-		s := tor.Stats()
-		completed := fmt.Sprintf("%d", s.Bytes.Completed)
-		peers := fmt.Sprintf("%d", s.Peers.Total)
-		m.rows = append(m.rows, []string{s.Name, s.Status.String(), completed, peers})
+	return []string{
+		s.Name,
+		s.Status.String(),
+		hb(s.Bytes.Total),
+		hb(s.Bytes.Completed),
+		peers,
+		eta,
+	}
+}
+
+func initialModel(ses *torrent.Session) model {
+
+	m := model{session: ses}
+
+	for _, tor := range m.session.ListTorrents() {
+		m.rows = append(m.rows, makeRow(tor))
 	}
 
 	ti := textinput.New()
@@ -86,12 +103,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if err != nil {
 				return m, func() tea.Msg { return errMsg{err} }
 			}
-
-			m.torrents[len(m.rows)] = tor
-			s := tor.Stats()
-			completed := fmt.Sprintf("%d", s.Bytes.Completed)
-			peers := fmt.Sprintf("%d", s.Peers.Total)
-			m.rows = append(m.rows, []string{s.Name, s.Status.String(), completed, peers})
+			m.rows = append(m.rows, makeRow(tor))
 			m.input.Reset()
 			return m, cmd
 		}
@@ -125,7 +137,7 @@ func (m model) View() tea.View {
 			}).
 			Width(m.width).
 			Height(m.height).
-			Headers("NAME", "STATUS", "SIZE", "DOWNLOADED", "PEERS").
+			Headers("NAME", "STATUS", "SIZE", "DOWNLOADED", "PEERS", "ETA").
 			Rows(m.rows...).
 			Wrap(true).
 			Render()

@@ -8,6 +8,7 @@ require (
 	charm.land/lipgloss/v2 v2.1.1
 	github.com/cenkalti/log v1.0.0
 	github.com/cenkalti/rain/v2 v2.5.1
+	github.com/dustin/go-humanize v1.1.0
 )
 
 require (
