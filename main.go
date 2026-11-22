@@ -84,8 +84,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "enter":
 			tor, err := m.session.AddURI(m.input.Value(), nil)
 			if err != nil {
-				m.err = err
-				return m, cmd
+				return m, func() tea.Msg { return errMsg{err} }
 			}
 
 			m.torrents[len(m.rows)] = tor
@@ -98,6 +97,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 	case tea.WindowSizeMsg:
 		m.width, m.height = min(m.width, msg.Width), msg.Height-2
+	case errMsg:
+		m.err = msg
+		return m, cmd
 	}
 
 	m.input, cmd = m.input.Update(msg)
@@ -123,7 +125,7 @@ func (m model) View() tea.View {
 			}).
 			Width(m.width).
 			Height(m.height).
-			Headers("NAME", "STATUS", "DOWNLOADED", "PEERS").
+			Headers("NAME", "STATUS", "SIZE", "DOWNLOADED", "PEERS").
 			Rows(m.rows...).
 			Wrap(true).
 			Render()
@@ -150,7 +152,8 @@ func (m model) View() tea.View {
 	}
 
 	if m.err != nil {
-		str += lipgloss.NewStyle().SetString("\n" + m.err.Error()).Foreground(lipgloss.Red).Render()
+		msg := "\n" + m.err.Error()
+		str += lipgloss.NewStyle().SetString(msg).Foreground(lipgloss.Red).Render()
 		m.err = nil
 	}
 
