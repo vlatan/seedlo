@@ -5,5 +5,6 @@ https://github.com/anacrolix/torrent
 
 - Provide custom dirs
 - ListAllTorrents from session does not give the same order always
-  So either we need to sort this by percentage done or some other metric or maintian our duplicate state
-- Prevent duplicate torrents on enter - probably compare hash
+  We need to maintian our duplicate state, and push 100% to top maybe
+- Maybe send gathering torrents stats on tick to message and then apply the stats on catched stats message
+- Prevent duplicate torrents when adding - probably compare hash
