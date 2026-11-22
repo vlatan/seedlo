@@ -32,9 +32,8 @@ type model struct {
 func newModel() model {
 	ti := textinput.New()
 	ti.Placeholder = "magnet link or .torrent file path ..."
-	ti.SetVirtualCursor(false)
 	ti.Focus()
-	ti.CharLimit = 256
+	ti.CharLimit = 1024
 	return model{width: 100, input: ti}
 }
 
@@ -95,13 +94,6 @@ func (m model) View() tea.View {
 		}
 	}
 
-	var c *tea.Cursor
-	if !m.input.VirtualCursor() {
-		c = m.input.Cursor()
-		c.Y += lipgloss.Height(str)
-		c.Position.X += 2 // left border (1) + left padding (1)
-	}
-
 	str += table.New().
 		Border(lipgloss.RoundedBorder()).
 		BorderStyle(lipgloss.NewStyle().Foreground(lipgloss.Yellow)).
@@ -119,7 +111,6 @@ func (m model) View() tea.View {
 	}
 
 	v := tea.NewView(str)
-	v.Cursor = c
 	v.AltScreen = true
 
 	return v
