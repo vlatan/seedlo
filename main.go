@@ -47,19 +47,25 @@ func hb(n int64) string {
 func makeRow(tor *torrent.Torrent) []string {
 
 	s := tor.Stats()
-	peers := fmt.Sprintf("%d", s.Peers.Total)
 
 	var eta string
 	if s.ETA != nil {
 		eta = s.ETA.String()
 	}
 
+	var progress int64
+	if s.Bytes.Total > 0 {
+		progress = s.Bytes.Completed / s.Bytes.Total * 100
+	}
+
 	return []string{
 		s.Name,
-		s.Status.String(),
 		hb(s.Bytes.Total),
-		hb(s.Bytes.Completed),
-		peers,
+		fmt.Sprintf("%s (%d%%)", hb(s.Bytes.Completed), progress),
+		s.Status.String(),
+		fmt.Sprintf("%d", s.Peers.Total),
+		fmt.Sprintf("%d", s.Speed.Download),
+		fmt.Sprintf("%d", s.Speed.Upload),
 		eta,
 	}
 }
@@ -150,7 +156,7 @@ func (m model) View() tea.View {
 				}
 			}).
 			Width(tableWidth).
-			Headers("NAME", "STATUS", "SIZE", "DOWNLOADED", "PEERS", "ETA").
+			Headers("NAME", "SIZE", "PROGRESS", "STATUS", "PEERS", "DOWN SPEED", "UP SPEED", "ETA").
 			Rows(m.rows...).
 			Wrap(true).
 			Render()
