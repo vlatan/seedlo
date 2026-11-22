@@ -31,7 +31,7 @@ type model struct {
 
 func newModel() model {
 	ti := textinput.New()
-	ti.Placeholder = "magnet or .torrent ..."
+	ti.Placeholder = "magnet ling or .torrent file path ..."
 	ti.SetVirtualCursor(false)
 	ti.Focus()
 	ti.CharLimit = 256
@@ -71,7 +71,7 @@ func (m model) View() tea.View {
 	var str string
 	if len(m.rows) > 0 {
 		str = table.New().
-			Border(lipgloss.NormalBorder()).
+			Border(lipgloss.RoundedBorder()).
 			BorderStyle(lipgloss.NewStyle().Foreground(purple)).
 			StyleFunc(func(row, _ int) lipgloss.Style {
 				switch {
@@ -99,12 +99,15 @@ func (m model) View() tea.View {
 	if !m.input.VirtualCursor() {
 		c = m.input.Cursor()
 		c.Y += lipgloss.Height(str)
-		c.Position.X += 1 // left padding (1)
+		c.Position.X += 2 // left border (1) + left padding (1)
 	}
 
 	str += table.New().
-		Border(lipgloss.NormalBorder()).
+		Border(lipgloss.RoundedBorder()).
 		BorderStyle(lipgloss.NewStyle().Foreground(lipgloss.Yellow)).
+		StyleFunc(func(_, _ int) lipgloss.Style {
+			return lipgloss.NewStyle().Padding(0, 1)
+		}).
 		Width(m.width).
 		Height(m.height).
 		Rows([]string{m.input.View()}).
