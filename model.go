@@ -31,7 +31,7 @@ func tickCmd() tea.Cmd {
 }
 
 type model struct {
-	session       *torrent.Session
+	ses           *torrent.Session
 	width, height int
 	torrents      map[int]*torrent.Torrent
 	rows          [][]string
@@ -51,7 +51,7 @@ func initialModel(ses *torrent.Session) model {
 	ti.CharLimit = 1024
 
 	m := model{
-		session:  ses,
+		ses:      ses,
 		torrents: make(map[int]*torrent.Torrent, len(torrents)),
 		input:    ti,
 	}
@@ -76,12 +76,15 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch msg.String() {
 		case "ctrl+c":
 			m.quitting = true
-			if err := m.session.StopAll(); err != nil {
-				m.err = err
-			}
+			// if err := m.ses.StopAll(); err != nil {
+			// 	m.err = err
+			// }
+			// for _, tor := range m.ses.ListTorrents() {
+			// 	m.ses.RemoveTorrent(tor.ID(), false)
+			// }
 			return m, tea.Quit
 		case "enter":
-			return m, addURICmd(m.session, m.input.Value())
+			return m, addURICmd(m.ses, m.input.Value())
 		}
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
