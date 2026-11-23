@@ -17,7 +17,7 @@ var (
 	gray          = lipgloss.Color("245")
 	lightGray     = lipgloss.Color("241")
 
-	headerStyle = lipgloss.NewStyle().Foreground(purple).Bold(true).Align(lipgloss.Center)
+	headerStyle = lipgloss.NewStyle().Foreground(purple).Bold(true).Padding(0, 1).Align(lipgloss.Center)
 	cellStyle   = lipgloss.NewStyle().Padding(0, 1).MaxHeight(1).AlignVertical(lipgloss.Center)
 )
 
@@ -114,7 +114,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m model) View() tea.View {
 
 	tableWidth := min(maxTableWidth, m.width-6)
-	widths := []int{0, 10, 10, 15, 7, 10, 10, 9}
+	widths := []int{0, 9, 10, 10, 7, 12, 12, 9}
 
 	var str string
 	if len(m.rows) > 0 {
@@ -132,7 +132,7 @@ func (m model) View() tea.View {
 					s = s.Width(widths[col]).Align(lipgloss.Center)
 				}
 
-				if col >= 1 && col != 3 {
+				if col >= 2 {
 					s = s.AlignHorizontal(lipgloss.Right)
 				}
 
@@ -147,7 +147,7 @@ func (m model) View() tea.View {
 			}).
 			Width(tableWidth).
 			Wrap(false).
-			Headers("Name", "Size", "Progress", "Status", "Peers", "Down", "Up", "ETA").
+			Headers("Name", "Status", "Size", "Progress", "Peers", "Down", "Up", "ETA").
 			Rows(m.rows...).
 			Render()
 	}
