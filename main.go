@@ -34,6 +34,7 @@ type model struct {
 	session  *torrent.Session
 	width    int
 	height   int
+	torrents map[int]*torrent.Torrent
 	rows     [][]string
 	input    textinput.Model
 	quitting bool
@@ -78,17 +79,24 @@ func tick() tea.Cmd {
 
 func initialModel(ses *torrent.Session) model {
 
-	m := model{session: ses}
-
-	for _, tor := range m.session.ListTorrents() {
-		m.rows = append(m.rows, makeRow(tor))
-	}
+	torrents := ses.ListTorrents()
 
 	ti := textinput.New()
 	ti.Placeholder = "magnet link ..."
 	ti.Focus()
 	ti.CharLimit = 1024
-	m.input = ti
+
+	m := model{
+		session:  ses,
+		torrents: make(map[int]*torrent.Torrent),
+		rows:     make([][]string, len(torrents)),
+		input:    ti,
+	}
+
+	for i, tor := range torrents {
+		m.torrents[i] = tor
+		m.rows[i] = makeRow(tor)
+	}
 
 	return m
 }
@@ -115,6 +123,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if err != nil {
 				return m, func() tea.Msg { return errMsg{err} }
 			}
+			m.torrents[len(m.rows)] = tor
 			m.rows = append(m.rows, makeRow(tor))
 			m.input.Reset()
 			return m, cmd
@@ -122,9 +131,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
 	case tickMsg:
-		m.rows = [][]string{}
-		for _, tor := range m.session.ListTorrents() {
-			m.rows = append(m.rows, makeRow(tor))
+		for i := range m.rows {
+			m.rows[i] = makeRow(m.torrents[i])
 		}
 		return m, tick()
 	case errMsg:
