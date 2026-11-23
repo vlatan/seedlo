@@ -66,8 +66,8 @@ func makeRow(tor *torrent.Torrent) []string {
 		fmt.Sprintf("%s (%.2f%%)", hb(s.Bytes.Completed), progress),
 		s.Status.String(),
 		fmt.Sprintf("%d", s.Peers.Total),
-		fmt.Sprintf("%d", s.Speed.Download),
-		fmt.Sprintf("%d", s.Speed.Upload),
+		fmt.Sprintf("%s/s", hb(int64(s.Speed.Download))),
+		fmt.Sprintf("%s/s", hb(int64(s.Speed.Upload))),
 		eta,
 	}
 }
