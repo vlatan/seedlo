@@ -32,14 +32,13 @@ type errMsg struct{ err error }
 func (e errMsg) Error() string { return e.err.Error() }
 
 type model struct {
-	session  *torrent.Session
-	width    int
-	height   int
-	torrents map[int]*torrent.Torrent
-	rows     [][]string
-	input    textinput.Model
-	quitting bool
-	err      error
+	session       *torrent.Session
+	width, height int
+	torrents      map[int]*torrent.Torrent
+	rows          [][]string
+	input         textinput.Model
+	quitting      bool
+	err           error
 }
 
 func makeRow(tor *torrent.Torrent) []string {
