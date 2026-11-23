@@ -17,10 +17,8 @@ var (
 	gray          = lipgloss.Color("245")
 	lightGray     = lipgloss.Color("241")
 
-	headerStyle  = lipgloss.NewStyle().Foreground(purple).Bold(true).Align(lipgloss.Center)
-	cellStyle    = lipgloss.NewStyle().Padding(0, 1).AlignVertical(lipgloss.Center)
-	oddRowStyle  = cellStyle.Foreground(gray)
-	evenRowStyle = cellStyle.Foreground(lightGray)
+	headerStyle = lipgloss.NewStyle().Foreground(purple).Bold(true).Align(lipgloss.Center)
+	cellStyle   = lipgloss.NewStyle().Padding(0, 1).MaxHeight(1).AlignVertical(lipgloss.Center)
 )
 
 type clearStatusMsg struct{}
@@ -116,24 +114,39 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m model) View() tea.View {
 
 	tableWidth := min(maxTableWidth, m.width-6)
+	widths := []int{0, 10, 20, 15, 7, 12, 12, 9}
 
 	var str string
 	if len(m.rows) > 0 {
 		str = table.New().
 			Border(lipgloss.RoundedBorder()).
 			BorderStyle(lipgloss.NewStyle().Foreground(purple)).
-			StyleFunc(func(row, _ int) lipgloss.Style {
-				switch {
-				case row == table.HeaderRow:
+			StyleFunc(func(row, col int) lipgloss.Style {
+
+				if row == table.HeaderRow {
 					return headerStyle
-				case row%2 == 0:
-					return evenRowStyle
-				default:
-					return oddRowStyle
 				}
+
+				s := cellStyle
+				if col >= 1 {
+					s = s.Width(widths[col]).Align(lipgloss.Center)
+				}
+
+				if col >= 1 && col != 3 {
+					s = s.AlignHorizontal(lipgloss.Right)
+				}
+
+				switch row % 2 {
+				case 0:
+					s = s.Foreground(gray)
+				default:
+					s = s.Foreground(lightGray)
+				}
+
+				return s
 			}).
 			Width(tableWidth).
-			Headers("Name", "Size", "Progress", "Status", "Peers", "Down Speed", "Up Speed", "ETA").
+			Headers("Name", "Size", "Progress", "Status", "Peers", "Down", "Up", "ETA").
 			Rows(m.rows...).
 			Render()
 	}

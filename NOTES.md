@@ -3,7 +3,7 @@ https://github.com/charmbracelet/bubbletea/tree/main/examples
 https://github.com/cenkalti/rain
 https://github.com/anacrolix/torrent
 
-- The cells' content wraps
+- Make exit screen ...
 - Humanize MiB and GiB
 - Provide config for enabling debug, custom dirs and other flags
 - Provide .torrent support
