@@ -150,22 +150,18 @@ func (m model) View() tea.View {
 
 	str = lipgloss.JoinVertical(lipgloss.Left, str, input)
 
-	if m.err != nil || m.status != "" {
-
-		statusMsg, statusColor := m.status, lipgloss.Color("8") // gray
-		if m.err != nil {
-			statusMsg, statusColor = m.err.Error(), lipgloss.Red
-		}
-
-		statusLine := lipgloss.NewStyle().
-			Foreground(statusColor).
-			Width(tableWidth).
-			Align(lipgloss.Left).
-			Render(statusMsg)
-
-		str = lipgloss.JoinVertical(lipgloss.Left, str, statusLine)
+	statusMsg, statusColor := m.status, lipgloss.Color("8") // gray
+	if m.err != nil {
+		statusMsg, statusColor = m.err.Error(), lipgloss.Red
 	}
 
+	statusLine := lipgloss.NewStyle().
+		Foreground(statusColor).
+		Width(tableWidth).
+		Align(lipgloss.Left).
+		Render(statusMsg)
+
+	str = lipgloss.JoinVertical(lipgloss.Left, str, statusLine)
 	str = lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, str)
 
 	if m.quitting {
