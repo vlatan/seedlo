@@ -173,7 +173,7 @@ func (m model) View() tea.View {
 				}
 			}).
 			Width(tableWidth).
-			Headers("NAME", "SIZE", "PROGRESS", "STATUS", "PEERS", "DOWN SPEED", "UP SPEED", "ETA").
+			Headers("Name", "Size", "Progress", "Status", "Peers", "Down Speed", "Up Speed", "ETA").
 			Rows(m.rows...).
 			Render()
 	}
