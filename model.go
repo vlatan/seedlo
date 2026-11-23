@@ -146,6 +146,7 @@ func (m model) View() tea.View {
 				return s
 			}).
 			Width(tableWidth).
+			Wrap(false).
 			Headers("Name", "Size", "Progress", "Status", "Peers", "Down", "Up", "ETA").
 			Rows(m.rows...).
 			Render()
