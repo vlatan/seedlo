@@ -24,10 +24,7 @@ var (
 )
 
 type clearStatusMsg struct{}
-type errMsg struct{ err error }
 type tickMsg time.Time
-
-func (e errMsg) Error() string { return e.err.Error() }
 
 func tickCmd() tea.Cmd {
 	return tea.Tick(time.Second, func(t time.Time) tea.Msg { return tickMsg(t) })
@@ -158,7 +155,7 @@ func (m model) View() tea.View {
 
 	if m.err != nil || m.status != "" {
 
-		statusMsg, statusColor := m.status, lipgloss.Yellow
+		statusMsg, statusColor := m.status, lipgloss.Color("8") // gray
 		if m.err != nil {
 			statusMsg, statusColor = m.err.Error(), lipgloss.Red
 		}
