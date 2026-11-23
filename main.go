@@ -52,7 +52,7 @@ func makeRow(tor *torrent.Torrent) []string {
 
 	var progress float64
 	if s.Bytes.Total > 0 {
-		progress = (float64(s.Bytes.Completed) / float64(s.Bytes.Total)) * 100
+		progress = float64(s.Bytes.Completed) / float64(s.Bytes.Total) * 100
 	}
 
 	completed := humanize.Bytes(uint64(max(0, s.Bytes.Completed)))
