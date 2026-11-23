@@ -1,8 +1,18 @@
 package main
 
-import "github.com/cenkalti/rain/v2/torrent"
+import (
+	tea "charm.land/bubbletea/v2"
+	"github.com/cenkalti/rain/v2/torrent"
+)
 
-func addUnique(ses *torrent.Session, uri string) (*torrent.Torrent, bool, error) {
+func addURICmd(ses *torrent.Session, uri string) tea.Cmd {
+	return func() tea.Msg {
+		return nil
+	}
+
+}
+
+func addURI(ses *torrent.Session, uri string) (*torrent.Torrent, bool, error) {
 
 	tor, err := ses.AddURI(uri, &torrent.AddTorrentOptions{Stopped: true})
 	if err != nil {

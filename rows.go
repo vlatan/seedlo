@@ -10,7 +10,7 @@ import (
 
 type rowsMsg [][]string
 
-func fetchRows(torrents map[int]*torrent.Torrent) tea.Cmd {
+func fetchRowsCmd(torrents map[int]*torrent.Torrent) tea.Cmd {
 	return func() tea.Msg {
 		rows := make([][]string, len(torrents))
 		for key, tor := range torrents {

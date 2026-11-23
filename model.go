@@ -30,7 +30,7 @@ func (e errMsg) Error() string { return e.err.Error() }
 
 type tickMsg time.Time
 
-func tick() tea.Cmd {
+func tickCmd() tea.Cmd {
 	return tea.Tick(time.Second, func(t time.Time) tea.Msg { return tickMsg(t) })
 }
 
@@ -67,7 +67,7 @@ func initialModel(ses *torrent.Session) model {
 }
 
 func (m model) Init() tea.Cmd {
-	return tea.Batch(textinput.Blink, fetchRows(maps.Clone(m.torrents)))
+	return tea.Batch(textinput.Blink, fetchRowsCmd(maps.Clone(m.torrents)))
 }
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -84,7 +84,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return m, tea.Quit
 		case "enter":
-			tor, duplicate, err := addUnique(m.session, m.input.Value())
+			tor, duplicate, err := addURI(m.session, m.input.Value())
 			if err != nil {
 				return m, func() tea.Msg { return errMsg{err} }
 			}
@@ -101,10 +101,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
 	case tickMsg:
-		return m, fetchRows(maps.Clone(m.torrents))
+		return m, fetchRowsCmd(maps.Clone(m.torrents))
 	case rowsMsg:
 		m.rows = msg
-		return m, tick() // arm the next tick after rows update
+		return m, tickCmd() // arm the next tick after rows update
 	case errMsg:
 		m.err = msg
 		return m, cmd
