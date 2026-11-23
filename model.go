@@ -76,12 +76,6 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch msg.String() {
 		case "ctrl+c":
 			m.quitting = true
-			// if err := m.ses.StopAll(); err != nil {
-			// 	m.err = err
-			// }
-			// for _, tor := range m.ses.ListTorrents() {
-			// 	m.ses.RemoveTorrent(tor.ID(), false)
-			// }
 			return m, tea.Quit
 		case "enter":
 			return m, addURICmd(m.ses, m.input.Value())
