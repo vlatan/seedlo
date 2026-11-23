@@ -42,10 +42,6 @@ type model struct {
 	err      error
 }
 
-func hb(n int64) string {
-	return humanize.Bytes(uint64(max(0, n)))
-}
-
 func makeRow(tor *torrent.Torrent) []string {
 
 	s := tor.Stats()
@@ -60,14 +56,18 @@ func makeRow(tor *torrent.Torrent) []string {
 		progress = (float64(s.Bytes.Completed) / float64(s.Bytes.Total)) * 100
 	}
 
+	completed := humanize.Bytes(uint64(max(0, s.Bytes.Completed)))
+	download := humanize.Bytes(uint64(max(0, s.Speed.Download)))
+	upload := humanize.Bytes(uint64(max(0, s.Speed.Upload)))
+
 	return []string{
 		s.Name,
-		hb(s.Bytes.Total),
-		fmt.Sprintf("%s (%.2f%%)", hb(s.Bytes.Completed), progress),
+		humanize.Bytes(uint64(max(0, s.Bytes.Total))),
+		fmt.Sprintf("%s (%.2f%%)", completed, progress),
 		s.Status.String(),
 		fmt.Sprintf("%d", s.Peers.Total),
-		fmt.Sprintf("%s/s", hb(int64(s.Speed.Download))),
-		fmt.Sprintf("%s/s", hb(int64(s.Speed.Upload))),
+		fmt.Sprintf("%s/s", download),
+		fmt.Sprintf("%s/s", upload),
 		eta,
 	}
 }
