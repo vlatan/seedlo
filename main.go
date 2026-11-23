@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"time"
 
@@ -72,9 +73,20 @@ func makeRow(tor *torrent.Torrent) []string {
 }
 
 type tickMsg time.Time
+type rowsMsg [][]string
 
 func tick() tea.Cmd {
 	return tea.Tick(time.Second, func(t time.Time) tea.Msg { return tickMsg(t) })
+}
+
+func fetchRows(torrents map[int]*torrent.Torrent) tea.Cmd {
+	return func() tea.Msg {
+		rows := make([][]string, len(torrents))
+		for key, tor := range torrents {
+			rows[key] = makeRow(tor)
+		}
+		return rowsMsg(rows)
+	}
 }
 
 func initialModel(ses *torrent.Session) model {
@@ -88,21 +100,19 @@ func initialModel(ses *torrent.Session) model {
 
 	m := model{
 		session:  ses,
-		torrents: make(map[int]*torrent.Torrent),
-		rows:     make([][]string, len(torrents)),
+		torrents: make(map[int]*torrent.Torrent, len(torrents)),
 		input:    ti,
 	}
 
 	for i, tor := range torrents {
 		m.torrents[i] = tor
-		m.rows[i] = makeRow(tor)
 	}
 
 	return m
 }
 
 func (m model) Init() tea.Cmd {
-	return tea.Batch(textinput.Blink, tick())
+	return tea.Batch(textinput.Blink, fetchRows(maps.Clone(m.torrents)))
 }
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -123,18 +133,17 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if err != nil {
 				return m, func() tea.Msg { return errMsg{err} }
 			}
-			m.torrents[len(m.rows)] = tor
-			m.rows = append(m.rows, makeRow(tor))
+			m.torrents[len(m.torrents)] = tor
 			m.input.Reset()
 			return m, cmd
 		}
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
 	case tickMsg:
-		for i := range m.rows {
-			m.rows[i] = makeRow(m.torrents[i])
-		}
-		return m, tick()
+		return m, fetchRows(maps.Clone(m.torrents))
+	case rowsMsg:
+		m.rows = msg
+		return m, tick() // arm the next tick after rows update
 	case errMsg:
 		m.err = msg
 		return m, cmd
