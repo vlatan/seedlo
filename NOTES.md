@@ -4,6 +4,7 @@ https://github.com/cenkalti/rain
 https://github.com/anacrolix/torrent
 
 - The cells' content wraps
+- Humanize MiB and GiB
 - Provide config for enabling debug, custom dirs and other flags
 - Provide .torrent support
 - Implement torrent selecting and actions on them
