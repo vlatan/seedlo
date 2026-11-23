@@ -3,8 +3,8 @@ https://github.com/charmbracelet/bubbletea/tree/main/examples
 https://github.com/cenkalti/rain
 https://github.com/anacrolix/torrent
 
-- Provide custom dirs
-- When adding new torrent the last column is broken, table resizes
-- The stats of the torrents on start are wrong when all torrents are stopped
 - The cells' content wraps
-- Prevent duplicate torrents when adding - probably compare hash
+- Provide config for enabling debug, custom dirs and other flags
+- Provide .torrent support
+- Implement torrent selecting and actions on them
+- Manage long list of torrents (the list show be scrollable if too long)
