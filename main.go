@@ -9,6 +9,13 @@ import (
 	"github.com/cenkalti/rain/v2/torrent"
 )
 
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		os.Exit(1)
+	}
+}
+
 func run() error {
 
 	f, err := tea.LogToFile("log.out", "debug")
@@ -29,11 +36,4 @@ func run() error {
 	_, err = tea.NewProgram(m).Run()
 
 	return err
-}
-
-func main() {
-	if err := run(); err != nil {
-		fmt.Fprintln(os.Stderr, "error:", err)
-		os.Exit(1)
-	}
 }
