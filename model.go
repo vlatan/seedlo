@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"maps"
 	"time"
 
@@ -83,10 +84,16 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return m, tea.Quit
 		case "enter":
-			tor, err := m.session.AddURI(m.input.Value(), nil)
+			tor, duplicate, err := addUnique(m.session, m.input.Value())
 			if err != nil {
 				return m, func() tea.Msg { return errMsg{err} }
 			}
+
+			if duplicate {
+				err = fmt.Errorf("torrent already added: %s", tor.Name())
+				return m, func() tea.Msg { return errMsg{err} }
+			}
+
 			m.torrents[len(m.torrents)] = tor
 			m.input.Reset()
 			return m, cmd
