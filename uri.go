@@ -5,11 +5,17 @@ import (
 	"github.com/cenkalti/rain/v2/torrent"
 )
 
+type addURIMsg struct {
+	tor       *torrent.Torrent
+	duplicate bool
+	err       error
+}
+
 func addURICmd(ses *torrent.Session, uri string) tea.Cmd {
 	return func() tea.Msg {
-		return nil
+		tor, duplicate, err := addURI(ses, uri)
+		return addURIMsg{tor, duplicate, err}
 	}
-
 }
 
 func addURI(ses *torrent.Session, uri string) (*torrent.Torrent, bool, error) {

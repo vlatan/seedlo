@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"maps"
 	"time"
 
@@ -24,11 +23,11 @@ var (
 	evenRowStyle = cellStyle.Foreground(lightGray)
 )
 
+type clearStatusMsg struct{}
 type errMsg struct{ err error }
+type tickMsg time.Time
 
 func (e errMsg) Error() string { return e.err.Error() }
-
-type tickMsg time.Time
 
 func tickCmd() tea.Cmd {
 	return tea.Tick(time.Second, func(t time.Time) tea.Msg { return tickMsg(t) })
@@ -41,6 +40,7 @@ type model struct {
 	rows          [][]string
 	input         textinput.Model
 	quitting      bool
+	status        string
 	err           error
 }
 
@@ -84,19 +84,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return m, tea.Quit
 		case "enter":
-			tor, duplicate, err := addURI(m.session, m.input.Value())
-			if err != nil {
-				return m, func() tea.Msg { return errMsg{err} }
-			}
-
-			if duplicate {
-				err = fmt.Errorf("torrent already added: %s", tor.Name())
-				return m, func() tea.Msg { return errMsg{err} }
-			}
-
-			m.torrents[len(m.torrents)] = tor
-			m.input.Reset()
-			return m, cmd
+			return m, addURICmd(m.session, m.input.Value())
 		}
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
@@ -105,9 +93,26 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case rowsMsg:
 		m.rows = msg
 		return m, tickCmd() // arm the next tick after rows update
-	case errMsg:
-		m.err = msg
-		return m, cmd
+	case addURIMsg:
+		switch {
+		case msg.err != nil:
+			m.err = msg.err
+			m.status = ""
+		case msg.duplicate:
+			m.err = nil
+			m.status = "Already added: " + msg.tor.Name()
+			m.input.Reset()
+		default:
+			m.err = nil
+			m.torrents[len(m.torrents)] = msg.tor
+			m.status = "Added: " + msg.tor.Name()
+			m.input.Reset()
+		}
+		return m, tea.Tick(3*time.Second, func(time.Time) tea.Msg {
+			return clearStatusMsg{}
+		})
+	case clearStatusMsg:
+		m.status = "" // leave m.err as it is
 	}
 
 	m.input, cmd = m.input.Update(msg)
@@ -151,13 +156,20 @@ func (m model) View() tea.View {
 
 	str = lipgloss.JoinVertical(lipgloss.Left, str, input)
 
-	if m.err != nil {
-		errLine := lipgloss.NewStyle().
-			Foreground(lipgloss.Red).
+	if m.err != nil || m.status != "" {
+
+		statusMsg, statusColor := m.status, lipgloss.Yellow
+		if m.err != nil {
+			statusMsg, statusColor = m.err.Error(), lipgloss.Red
+		}
+
+		statusLine := lipgloss.NewStyle().
+			Foreground(statusColor).
 			Width(tableWidth).
 			Align(lipgloss.Left).
-			Render(m.err.Error())
-		str = lipgloss.JoinVertical(lipgloss.Left, str, errLine)
+			Render(statusMsg)
+
+		str = lipgloss.JoinVertical(lipgloss.Left, str, statusLine)
 	}
 
 	str = lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, str)
