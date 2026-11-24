@@ -6,28 +6,25 @@ import (
 	"time"
 
 	"charm.land/bubbles/v2/spinner"
+	"charm.land/bubbles/v2/table"
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"charm.land/lipgloss/v2/table"
 	"github.com/cenkalti/rain/v2/torrent"
 )
 
 var (
 	maxTableWidth = 120
-	purple        = lipgloss.Color("99")
-	gray          = lipgloss.Color("245")
-	lightGray     = lipgloss.Color("241")
-
-	headerStyle = lipgloss.NewStyle().Foreground(purple).Bold(true).Padding(0, 1).Align(lipgloss.Center)
-	cellStyle   = lipgloss.NewStyle().Padding(0, 1).MaxHeight(1).AlignVertical(lipgloss.Center)
+	baseStyle     = lipgloss.NewStyle().
+			BorderStyle(lipgloss.RoundedBorder()).
+			BorderForeground(lipgloss.Color("240"))
 )
 
 type exitMsg struct{}
 type tickMsg time.Time
 type clearStatusMsg struct{}
 
-func (m model) exit() tea.Msg {
+func (m model) exitCmd() tea.Msg {
 	if m.cleanup != nil {
 		m.cleanup()
 	}
@@ -42,10 +39,11 @@ func tickCmd() tea.Cmd {
 type model struct {
 	ses           *torrent.Session
 	width, height int
-	spinner       spinner.Model
+	table         table.Model
 	input         textinput.Model
+	spinner       spinner.Model
 	torrents      map[int]*torrent.Torrent
-	rows          [][]string
+	rows          []table.Row
 	quitting      bool
 	status        string
 	err           error
@@ -54,7 +52,40 @@ type model struct {
 
 func newModel(ses *torrent.Session, cleanup func()) model {
 
+	columns := []table.Column{
+		{Title: "Name"},
+		{Title: "Status", Width: 14},
+		{Title: "Size", Width: 10},
+		{Title: "Progress", Width: 10},
+		{Title: "Peers", Width: 7},
+		{Title: "Down Speed", Width: 12},
+		{Title: "Up Speed", Width: 12},
+		{Title: "ETA", Width: 9},
+	}
+
 	torrents := ses.ListTorrents()
+	rows := make([]table.Row, len(torrents))
+	for i, tor := range torrents {
+		rows[i] = makeRow(tor)
+	}
+
+	t := table.New(
+		table.WithRows(rows),
+		table.WithColumns(columns),
+	)
+
+	s := table.DefaultStyles()
+	s.Header = s.Header.
+		BorderStyle(lipgloss.RoundedBorder()).
+		BorderForeground(lipgloss.Color("240")).
+		BorderBottom(true).
+		Bold(false)
+	s.Selected = s.Selected.
+		Foreground(lipgloss.Color("229")).
+		Background(lipgloss.Color("57")).
+		Bold(false)
+
+	t.SetStyles(s)
 
 	ti := textinput.New()
 	ti.Placeholder = "magnet link or .torrent file path ..."
@@ -67,9 +98,11 @@ func newModel(ses *torrent.Session, cleanup func()) model {
 
 	m := model{
 		ses:      ses,
-		spinner:  sp,
+		table:    t,
 		input:    ti,
+		spinner:  sp,
 		torrents: make(map[int]*torrent.Torrent, len(torrents)),
+		rows:     rows,
 		cleanup:  cleanup,
 	}
 
@@ -96,7 +129,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, nil
 			}
 			m.quitting = true
-			return m, tea.Batch(m.spinner.Tick, m.exit)
+			return m, tea.Batch(m.spinner.Tick, m.exitCmd)
 		case "enter":
 			return m, addURICmd(m.ses, m.input.Value())
 		}
@@ -153,46 +186,12 @@ func (m model) View() tea.View {
 		return v
 	}
 
+	var table string
 	tableWidth := min(maxTableWidth, m.width-6)
-	widths := []int{0, 14, 10, 10, 7, 12, 12, 9}
-
 	if len(m.rows) > 0 {
-		str = table.New().
-			Border(lipgloss.RoundedBorder()).
-			BorderStyle(lipgloss.NewStyle().Foreground(purple)).
-			StyleFunc(func(row, col int) lipgloss.Style {
-
-				if row == table.HeaderRow {
-					return headerStyle
-				}
-
-				s := cellStyle
-				if col >= 1 {
-					s = s.Width(widths[col])
-				}
-
-				if col == 1 {
-					s = s.Align(lipgloss.Center)
-				}
-
-				if col >= 2 {
-					s = s.AlignHorizontal(lipgloss.Right)
-				}
-
-				switch row % 2 {
-				case 0:
-					s = s.Foreground(gray)
-				default:
-					s = s.Foreground(lightGray)
-				}
-
-				return s
-			}).
-			Width(tableWidth).
-			Wrap(false).
-			Headers("Name", "Status", "Size", "Progress", "Peers", "Down Speed", "Up Speed", "ETA").
-			Rows(m.rows...).
-			Render()
+		m.table.SetWidth(tableWidth)
+		m.table.SetRows(m.rows)
+		table = baseStyle.Render(m.table.View()) + "\n  " + m.table.HelpView() + "\n"
 	}
 
 	inputBox := lipgloss.NewStyle().
@@ -202,7 +201,7 @@ func (m model) View() tea.View {
 		Padding(0, 1).
 		Render(m.input.View())
 
-	str = lipgloss.JoinVertical(lipgloss.Left, str, inputBox)
+	str = lipgloss.JoinVertical(lipgloss.Left, table, inputBox)
 
 	statusMsg, statusColor := m.status, lipgloss.Color("8") // gray
 	if m.err != nil {

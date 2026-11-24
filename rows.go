@@ -3,16 +3,17 @@ package main
 import (
 	"fmt"
 
+	"charm.land/bubbles/v2/table"
 	tea "charm.land/bubbletea/v2"
 	"github.com/cenkalti/rain/v2/torrent"
 	"github.com/dustin/go-humanize"
 )
 
-type rowsUpdateMsg [][]string
+type rowsUpdateMsg []table.Row
 
 func fetchRowsCmd(torrents map[int]*torrent.Torrent) tea.Cmd {
 	return func() tea.Msg {
-		rows := make([][]string, len(torrents))
+		rows := make([]table.Row, len(torrents))
 		for key, tor := range torrents {
 			rows[key] = makeRow(tor)
 		}

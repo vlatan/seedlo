@@ -9,5 +9,7 @@ https://github.com/charmbracelet/bubbletea/blob/main/examples/table/main.go
 - Maybe use bubbletea table instead of the lipgloss one.
   Implement torrent selecting and actions on them, like delete, stop, see details, etc.
   Manage long list of torrents (the list should be scrollable if too long)
+  Use list of torrents instead of map if the bubbles table is scrollable out of the box
+- Do not make the rows in a message, make the cmd method and modify on the model
 - Provide config for enabling debug, custom dirs and other flags
 - Provide help legend.
