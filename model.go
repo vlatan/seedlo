@@ -113,6 +113,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m model) View() tea.View {
 
+	if m.quitting {
+		return tea.NewView("Give us a moment to clean up...\n")
+	}
+
 	tableWidth := min(maxTableWidth, m.width-6)
 	widths := []int{0, 14, 10, 10, 7, 12, 12, 9}
 
@@ -181,10 +185,6 @@ func (m model) View() tea.View {
 
 	str = lipgloss.JoinVertical(lipgloss.Left, str, statusLine)
 	str = lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, str)
-
-	if m.quitting {
-		str += "\n"
-	}
 
 	v := tea.NewView(str)
 	v.AltScreen = true
