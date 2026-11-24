@@ -13,6 +13,8 @@ import (
 	"github.com/cenkalti/rain/v2/torrent"
 )
 
+const maxDots = 3
+
 var (
 	maxTableWidth = 120
 	baseStyle     = lipgloss.NewStyle().
@@ -53,7 +55,7 @@ type model struct {
 func newModel(ses *torrent.Session, cleanup func()) model {
 
 	columns := []table.Column{
-		{Title: "Name"},
+		{Title: "Name", Width: 15},
 		{Title: "Status", Width: 14},
 		{Title: "Size", Width: 10},
 		{Title: "Progress", Width: 10},
@@ -63,14 +65,7 @@ func newModel(ses *torrent.Session, cleanup func()) model {
 		{Title: "ETA", Width: 9},
 	}
 
-	torrents := ses.ListTorrents()
-	rows := make([]table.Row, len(torrents))
-	for i, tor := range torrents {
-		rows[i] = makeRow(tor)
-	}
-
 	t := table.New(
-		table.WithRows(rows),
 		table.WithColumns(columns),
 	)
 
@@ -96,13 +91,13 @@ func newModel(ses *torrent.Session, cleanup func()) model {
 	sp.Spinner = spinner.Ellipsis
 	sp.Style = lipgloss.NewStyle().Foreground(lipgloss.Color("205"))
 
+	torrents := ses.ListTorrents()
 	m := model{
 		ses:      ses,
 		table:    t,
 		input:    ti,
 		spinner:  sp,
 		torrents: make(map[int]*torrent.Torrent, len(torrents)),
-		rows:     rows,
 		cleanup:  cleanup,
 	}
 
@@ -120,7 +115,6 @@ func (m model) Init() tea.Cmd {
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	var cmd tea.Cmd
-
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
 		switch msg.String() {
@@ -131,8 +125,23 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.quitting = true
 			return m, tea.Batch(m.spinner.Tick, m.exitCmd)
 		case "enter":
-			return m, addURICmd(m.ses, m.input.Value())
+			if m.input.Focused() {
+				return m, addURICmd(m.ses, m.input.Value())
+			}
+			return m, tea.Batch(
+				tea.Printf("Let's go to %s!", m.table.SelectedRow()[1]),
+			)
+		case "tab":
+			if m.table.Focused() {
+				m.table.Blur()
+				m.input.Focus()
+			} else {
+				m.table.Focus()
+				m.input.Blur()
+			}
 		}
+		m.table, cmd = m.table.Update(msg)
+		return m, cmd
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
 	case tickMsg:
@@ -176,7 +185,6 @@ func (m model) View() tea.View {
 
 	var str string
 	if m.quitting {
-		const maxDots = 3
 		frame := m.spinner.View()
 		pad := strings.Repeat(" ", max(maxDots-lipgloss.Width(frame), 0))
 		str = "Exiting, please wait" + frame + pad
@@ -191,6 +199,11 @@ func (m model) View() tea.View {
 	if len(m.rows) > 0 {
 		m.table.SetWidth(tableWidth)
 		m.table.SetRows(m.rows)
+		columns := m.table.Columns()
+		if len(columns) > 0 {
+			columns[0].Width = 12
+			m.table.SetColumns(columns)
+		}
 		table = baseStyle.Render(m.table.View()) + "\n  " + m.table.HelpView() + "\n"
 	}
 

@@ -10,6 +10,8 @@ https://github.com/charmbracelet/bubbletea/blob/main/examples/table/main.go
   Implement torrent selecting and actions on them, like delete, stop, see details, etc.
   Manage long list of torrents (the list should be scrollable if too long)
   Use list of torrents instead of map if the bubbles table is scrollable out of the box
-- Do not make the rows in a message, make the cmd method and modify on the model
+- Do not send the rows in a message, make the cmd method and modify on the model
+- Blink the input after focused coming from table
+- Set auto way to calculate the name column width
 - Provide config for enabling debug, custom dirs and other flags
 - Provide help legend.
