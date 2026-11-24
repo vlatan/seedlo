@@ -108,7 +108,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		var cmd tea.Cmd
 		m.spinner, cmd = m.spinner.Update(msg)
 		return m, cmd
-	case rowsMsg:
+	case rowsUpdateMsg:
 		m.rows = msg
 		return m, tickCmd() // arm the next tick after rows update
 	case addURIMsg:

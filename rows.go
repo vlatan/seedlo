@@ -8,7 +8,7 @@ import (
 	"github.com/dustin/go-humanize"
 )
 
-type rowsMsg [][]string
+type rowsUpdateMsg [][]string
 
 func fetchRowsCmd(torrents map[int]*torrent.Torrent) tea.Cmd {
 	return func() tea.Msg {
@@ -16,7 +16,7 @@ func fetchRowsCmd(torrents map[int]*torrent.Torrent) tea.Cmd {
 		for key, tor := range torrents {
 			rows[key] = makeRow(tor)
 		}
-		return rowsMsg(rows)
+		return rowsUpdateMsg(rows)
 	}
 }
 
