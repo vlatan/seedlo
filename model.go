@@ -195,17 +195,14 @@ func (m model) View() tea.View {
 			Render()
 	}
 
-	input := table.New().
+	inputBox := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
-		BorderStyle(lipgloss.NewStyle().Foreground(lipgloss.Yellow)).
-		StyleFunc(func(_, _ int) lipgloss.Style {
-			return lipgloss.NewStyle().Padding(0, 1)
-		}).
+		BorderForeground(lipgloss.Yellow).
 		Width(tableWidth).
-		Rows([]string{m.input.View()}).
-		Render()
+		Padding(0, 1).
+		Render(m.input.View())
 
-	str = lipgloss.JoinVertical(lipgloss.Left, str, input)
+	str = lipgloss.JoinVertical(lipgloss.Left, str, inputBox)
 
 	statusMsg, statusColor := m.status, lipgloss.Color("8") // gray
 	if m.err != nil {
