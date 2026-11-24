@@ -2,12 +2,16 @@ package main
 
 import (
 	"fmt"
+	"log/slog"
 	"os"
+	"sync"
 
 	tea "charm.land/bubbletea/v2"
 	clog "github.com/cenkalti/log"
 	"github.com/cenkalti/rain/v2/torrent"
 )
+
+var once sync.Once
 
 func main() {
 	if err := run(); err != nil {
@@ -30,9 +34,17 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	defer ses.Close()
 
-	m := initialModel(ses)
+	cleanup := func() {
+		once.Do(func() {
+			if err := ses.Close(); err != nil {
+				slog.Error("cleanup error", "error", err)
+			}
+		})
+	}
+	defer cleanup()
+
+	m := initialModel(ses, cleanup)
 	_, err = tea.NewProgram(m).Run()
 
 	return err

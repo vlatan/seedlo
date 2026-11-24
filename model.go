@@ -1,9 +1,11 @@
 package main
 
 import (
+	"fmt"
 	"maps"
 	"time"
 
+	"charm.land/bubbles/v2/spinner"
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -21,9 +23,16 @@ var (
 	cellStyle   = lipgloss.NewStyle().Padding(0, 1).MaxHeight(1).AlignVertical(lipgloss.Center)
 )
 
-type clearStatusMsg struct{}
+type exitMsg struct{}
 type tickMsg time.Time
+type clearStatusMsg struct{}
 
+func (m model) exit() tea.Msg {
+	if m.cleanup != nil {
+		m.cleanup()
+	}
+	return exitMsg{}
+}
 func tickCmd() tea.Cmd {
 	return tea.Tick(time.Second, func(t time.Time) tea.Msg {
 		return tickMsg(t)
@@ -33,15 +42,17 @@ func tickCmd() tea.Cmd {
 type model struct {
 	ses           *torrent.Session
 	width, height int
+	spinner       spinner.Model
+	input         textinput.Model
 	torrents      map[int]*torrent.Torrent
 	rows          [][]string
-	input         textinput.Model
 	quitting      bool
 	status        string
 	err           error
+	cleanup       func()
 }
 
-func initialModel(ses *torrent.Session) model {
+func initialModel(ses *torrent.Session, cleanup func()) model {
 
 	torrents := ses.ListTorrents()
 
@@ -50,10 +61,16 @@ func initialModel(ses *torrent.Session) model {
 	ti.Focus()
 	ti.CharLimit = 1024
 
+	sp := spinner.New()
+	sp.Spinner = spinner.Dot
+	sp.Style = lipgloss.NewStyle().Foreground(lipgloss.Color("205"))
+
 	m := model{
 		ses:      ses,
-		torrents: make(map[int]*torrent.Torrent, len(torrents)),
+		spinner:  sp,
 		input:    ti,
+		torrents: make(map[int]*torrent.Torrent, len(torrents)),
+		cleanup:  cleanup,
 	}
 
 	for i, tor := range torrents {
@@ -75,8 +92,11 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch msg.String() {
 		case "ctrl+c":
+			if m.quitting {
+				return m, nil
+			}
 			m.quitting = true
-			return m, tea.Quit
+			return m, tea.Batch(m.spinner.Tick, m.exit)
 		case "enter":
 			return m, addURICmd(m.ses, m.input.Value())
 		}
@@ -84,6 +104,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.width, m.height = msg.Width, msg.Height
 	case tickMsg:
 		return m, fetchRowsCmd(maps.Clone(m.torrents))
+	case spinner.TickMsg:
+		var cmd tea.Cmd
+		m.spinner, cmd = m.spinner.Update(msg)
+		return m, cmd
 	case rowsMsg:
 		m.rows = msg
 		return m, tickCmd() // arm the next tick after rows update
@@ -107,6 +131,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		})
 	case clearStatusMsg:
 		m.status = "" // leave m.err as it is
+	case exitMsg:
+		return m, tea.Quit
 	}
 
 	m.input, cmd = m.input.Update(msg)
@@ -116,7 +142,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m model) View() tea.View {
 
 	if m.quitting {
-		return tea.NewView("Give us a moment to clean up...\n")
+		msg := fmt.Sprintf("%s Cleaning up, please wait...\n", m.spinner.View())
+		return tea.NewView(msg)
 	}
 
 	tableWidth := min(maxTableWidth, m.width-6)

@@ -7,7 +7,7 @@ https://github.com/charmbracelet/bubbletea/blob/main/examples/progress-static/ma
 https://github.com/charmbracelet/bubbletea/blob/main/examples/table/main.go
 
 - Maybe use bubbletea table instead of the lipgloss one.
-- Implement torrent selecting and actions on them, like delete, stop, see details, etc.
+  Implement torrent selecting and actions on them, like delete, stop, see details, etc.
+  Manage long list of torrents (the list should be scrollable if too long)
 - Provide config for enabling debug, custom dirs and other flags
 - Provide help legend.
-- Manage long list of torrents (the list show be scrollable if too long)
