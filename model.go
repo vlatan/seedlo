@@ -16,8 +16,9 @@ import (
 const maxDots = 3
 
 var (
-	maxTableWidth = 120
-	baseStyle     = lipgloss.NewStyle().
+	maxTableHeight = 7
+	maxTableWidth  = 120
+	baseStyle      = lipgloss.NewStyle().
 			BorderStyle(lipgloss.RoundedBorder()).
 			BorderForeground(lipgloss.Color("240"))
 )
@@ -67,6 +68,8 @@ func newModel(ses *torrent.Session, cleanup func()) model {
 
 	t := table.New(
 		table.WithColumns(columns),
+		table.WithHeight(maxTableHeight),
+		table.WithWidth(maxTableWidth),
 	)
 
 	s := table.DefaultStyles()
@@ -195,8 +198,10 @@ func (m model) View() tea.View {
 	}
 
 	var table string
+	tableHeight := min(maxTableHeight, m.height-6)
 	tableWidth := min(maxTableWidth, m.width-6)
 	if len(m.rows) > 0 {
+		m.table.SetHeight(tableHeight)
 		m.table.SetWidth(tableWidth)
 		m.table.SetRows(m.rows)
 		columns := m.table.Columns()
