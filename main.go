@@ -2,11 +2,11 @@ package main
 
 import (
 	"fmt"
-	"log/slog"
 	"os"
 	"sync"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/cenkalti/log"
 	clog "github.com/cenkalti/log"
 	"github.com/cenkalti/rain/v2/torrent"
 )
@@ -38,7 +38,7 @@ func run() error {
 	cleanup := func() {
 		once.Do(func() {
 			if err := ses.Close(); err != nil {
-				slog.Error("cleanup error", "error", err)
+				log.Error("cleanup error:", err)
 			}
 		})
 	}
