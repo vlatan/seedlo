@@ -62,7 +62,7 @@ func initialModel(ses *torrent.Session, cleanup func()) model {
 	ti.CharLimit = 1024
 
 	sp := spinner.New()
-	sp.Spinner = spinner.Dot
+	sp.Spinner = spinner.Ellipsis
 	sp.Style = lipgloss.NewStyle().Foreground(lipgloss.Color("205"))
 
 	m := model{
@@ -142,7 +142,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m model) View() tea.View {
 
 	if m.quitting {
-		msg := fmt.Sprintf("%s Cleaning up, please wait...\n", m.spinner.View())
+		msg := fmt.Sprintf("Cleaning up, please wait%s\n", m.spinner.View())
 		return tea.NewView(msg)
 	}
 
