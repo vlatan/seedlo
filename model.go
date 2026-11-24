@@ -114,7 +114,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m model) View() tea.View {
 
 	tableWidth := min(maxTableWidth, m.width-6)
-	widths := []int{0, 10, 10, 10, 7, 12, 12, 9}
+	widths := []int{0, 14, 10, 10, 7, 12, 12, 9}
 
 	var str string
 	if len(m.rows) > 0 {
@@ -130,6 +130,10 @@ func (m model) View() tea.View {
 				s := cellStyle
 				if col >= 1 {
 					s = s.Width(widths[col])
+				}
+
+				if col == 1 {
+					s = s.Align(lipgloss.Center)
 				}
 
 				if col >= 2 {
