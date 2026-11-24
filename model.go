@@ -1,8 +1,8 @@
 package main
 
 import (
-	"fmt"
 	"maps"
+	"strings"
 	"time"
 
 	"charm.land/bubbles/v2/spinner"
@@ -141,15 +141,21 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m model) View() tea.View {
 
+	var str string
 	if m.quitting {
-		msg := fmt.Sprintf("Cleaning up, please wait%s\n", m.spinner.View())
-		return tea.NewView(msg)
+		const maxDots = 3
+		frame := m.spinner.View()
+		pad := strings.Repeat(" ", max(maxDots-lipgloss.Width(frame), 0))
+		str = "Exiting, please wait" + frame + pad
+		str = lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, str)
+		v := tea.NewView(str)
+		v.AltScreen = true
+		return v
 	}
 
 	tableWidth := min(maxTableWidth, m.width-6)
 	widths := []int{0, 14, 10, 10, 7, 12, 12, 9}
 
-	var str string
 	if len(m.rows) > 0 {
 		str = table.New().
 			Border(lipgloss.RoundedBorder()).
