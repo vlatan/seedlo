@@ -52,7 +52,7 @@ type model struct {
 	cleanup       func()
 }
 
-func initialModel(ses *torrent.Session, cleanup func()) model {
+func newModel(ses *torrent.Session, cleanup func()) model {
 
 	torrents := ses.ListTorrents()
 

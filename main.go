@@ -44,7 +44,7 @@ func run() error {
 	}
 	defer cleanup()
 
-	m := initialModel(ses, cleanup)
+	m := newModel(ses, cleanup)
 	_, err = tea.NewProgram(m).Run()
 
 	return err
