@@ -44,7 +44,7 @@ func initialModel(ses *torrent.Session) model {
 	torrents := ses.ListTorrents()
 
 	ti := textinput.New()
-	ti.Placeholder = "magnet link ..."
+	ti.Placeholder = "magnet link or .torrent file path ..."
 	ti.Focus()
 	ti.CharLimit = 1024
 
