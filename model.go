@@ -124,13 +124,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return m, nil // swallow the enter press
 		case "tab":
-			if m.table.Focused() {
-				m.table.Blur()
-				return m, m.input.Focus()
-			}
-
-			m.table.Focus()
-			m.input.Blur()
+			return m.toggleFocus()
 		case "s":
 			if m.table.Focused() {
 				if t, ok := m.selected(); ok {
@@ -263,4 +257,15 @@ func (m model) selected() (*torrent.Torrent, bool) {
 		return nil, false
 	}
 	return m.torrents[i], true
+}
+
+func (m model) toggleFocus() (tea.Model, tea.Cmd) {
+	if m.table.Focused() {
+		m.table.Blur()
+		return m, m.input.Focus()
+	}
+
+	m.table.Focus()
+	m.input.Blur()
+	return m, nil
 }
