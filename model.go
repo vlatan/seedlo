@@ -121,7 +121,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch msg.String() {
 		case "enter":
 			if m.input.Focused() {
-				return m, addURICmd(m.ses, m.input.Value())
+				return m, m.addURICmd()
 			}
 			if _, ok := m.selected(); ok {
 				// TODO: Probably see torrent details

@@ -15,9 +15,9 @@ type addURIMsg struct {
 	err       error
 }
 
-func addURICmd(ses *torrent.Session, uri string) tea.Cmd {
+func (m model) addURICmd() tea.Cmd {
 	return func() tea.Msg {
-		tor, duplicate, err := addURI(ses, uri)
+		tor, duplicate, err := addURI(m.ses, m.input.Value())
 		return addURIMsg{tor, duplicate, err}
 	}
 }
