@@ -135,19 +135,17 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.table.Blur()
 				m.input.Focus()
 				return m, textinput.Blink
-			} else {
-				m.table.Focus()
-				m.input.Blur()
 			}
+
+			m.table.Focus()
+			m.input.Blur()
 		}
-		m.table, cmd = m.table.Update(msg)
-		return m, cmd
+
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
 	case tickMsg:
 		return m, fetchRowsCmd(maps.Clone(m.torrents))
 	case spinner.TickMsg:
-		var cmd tea.Cmd
 		m.spinner, cmd = m.spinner.Update(msg)
 		return m, cmd
 	case rowsUpdateMsg:
@@ -177,7 +175,12 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, tea.Quit
 	}
 
-	m.input, cmd = m.input.Update(msg)
+	if m.table.Focused() {
+		m.table, cmd = m.table.Update(msg)
+	} else {
+		m.input, cmd = m.input.Update(msg)
+	}
+
 	return m, cmd
 }
 
