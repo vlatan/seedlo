@@ -1,7 +1,6 @@
 package main
 
 import (
-	"maps"
 	"strings"
 	"time"
 
@@ -44,8 +43,7 @@ type model struct {
 	table         table.Model
 	input         textinput.Model
 	spinner       spinner.Model
-	torrents      map[int]*torrent.Torrent
-	rows          []table.Row
+	torrents      []*torrent.Torrent
 	quitting      bool
 	status        string
 	err           error
@@ -89,25 +87,17 @@ func newModel(ses *torrent.Session, cleanup func()) model {
 	sp.Spinner = spinner.Ellipsis
 	sp.Style = lipgloss.NewStyle().Foreground(lipgloss.Color("205"))
 
-	torrents := ses.ListTorrents()
-	m := model{
-		ses:      ses,
-		table:    t,
-		input:    ti,
-		spinner:  sp,
-		torrents: make(map[int]*torrent.Torrent, len(torrents)),
-		cleanup:  cleanup,
+	return model{
+		ses:     ses,
+		table:   t,
+		input:   ti,
+		spinner: sp,
+		cleanup: cleanup,
 	}
-
-	for i, tor := range torrents {
-		m.torrents[i] = tor
-	}
-
-	return m
 }
 
 func (m model) Init() tea.Cmd {
-	return tea.Batch(textinput.Blink, fetchRowsCmd(maps.Clone(m.torrents)))
+	return tea.Batch(textinput.Blink, fetchTorrentsCmd(m.ses))
 }
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -150,13 +140,13 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.quitting {
 			return m, nil
 		}
-		return m, fetchRowsCmd(maps.Clone(m.torrents))
+		return m, fetchTorrentsCmd(m.ses)
 	case spinner.TickMsg:
 		m.spinner, cmd = m.spinner.Update(msg)
 		return m, cmd
-	case rowsUpdateMsg:
-		m.rows = msg
-		m.table.SetRows(m.rows)
+	case torrentsUpdateMsg:
+		m.torrents = msg.torrents
+		m.table.SetRows(msg.rows)
 		return m, tickCmd() // arm a tick after each rows update
 	case addURIMsg:
 		switch {
@@ -169,7 +159,6 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.input.Reset()
 		default:
 			m.err = nil
-			m.torrents[len(m.torrents)] = msg.tor
 			m.status = "Added: " + msg.tor.Name()
 			m.input.Reset()
 		}
@@ -210,7 +199,7 @@ func (m model) View() tea.View {
 	}
 
 	var table string
-	if len(m.rows) > 0 {
+	if len(m.torrents) > 0 {
 		table = baseStyle.BorderForeground(tableBorderColor).
 			Render(m.table.View()) + "\n  " + m.table.HelpView() + "\n"
 	}

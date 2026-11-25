@@ -1,7 +1,9 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
+	"slices"
 
 	"charm.land/bubbles/v2/table"
 	tea "charm.land/bubbletea/v2"
@@ -9,15 +11,26 @@ import (
 	"github.com/dustin/go-humanize"
 )
 
-type rowsUpdateMsg []table.Row
+type torrentsUpdateMsg struct {
+	torrents []*torrent.Torrent // sorted
+	rows     []table.Row        // rows[i] belongs to torrents[i]
+}
 
-func fetchRowsCmd(torrents map[int]*torrent.Torrent) tea.Cmd {
+func fetchTorrentsCmd(ses *torrent.Session) tea.Cmd {
 	return func() tea.Msg {
+		torrents := ses.ListTorrents()
+		slices.SortFunc(torrents, func(a, b *torrent.Torrent) int {
+			return cmp.Or(
+				a.AddedAt().Compare(b.AddedAt()),
+				cmp.Compare(a.ID(), b.ID()), // tie-break so the order never flips
+			)
+		})
+
 		rows := make([]table.Row, len(torrents))
-		for key, tor := range torrents {
-			rows[key] = makeRow(tor)
+		for i, tor := range torrents {
+			rows[i] = makeRow(tor)
 		}
-		return rowsUpdateMsg(rows)
+		return torrentsUpdateMsg{torrents, rows}
 	}
 }
 
