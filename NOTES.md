@@ -7,4 +7,5 @@ https://github.com/charmbracelet/bubbletea/blob/main/examples/progress-static/ma
 https://github.com/charmbracelet/bubbletea/blob/main/examples/table/main.go
 
 - Do not mutate the *model in a goroutine (cmd), you risk data race.
+  Only do work in goroutine (cmd) and return the values as Msg.
 - Do not mutate the model in the View() method, it's a value-reciever method.

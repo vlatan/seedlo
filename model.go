@@ -117,7 +117,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, addURICmd(m.ses, m.input.Value())
 			}
 			return m, tea.Batch(
-				tea.Printf("Let's go to %s!", m.table.SelectedRow()[1]),
+				tea.Printf("Let's go to %s!", m.table.SelectedRow()[0]),
 			)
 		case "tab":
 			if m.table.Focused() {
