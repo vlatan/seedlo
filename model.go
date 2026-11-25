@@ -134,6 +134,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.table.Focused() {
 				m.table.Blur()
 				m.input.Focus()
+				return m, textinput.Blink
 			} else {
 				m.table.Focus()
 				m.input.Blur()
