@@ -143,6 +143,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
+		tableHeight := min(maxTableHeight, m.height-6)
+		tableWidth := min(maxTableWidth, m.width-6)
+		m.table.SetHeight(tableHeight)
+		m.table.SetWidth(tableWidth)
 	case tickMsg:
 		return m, fetchRowsCmd(maps.Clone(m.torrents))
 	case spinner.TickMsg:
@@ -150,7 +154,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 	case rowsUpdateMsg:
 		m.rows = msg
-		return m, tickCmd() // arm the next tick after rows update
+		m.table.SetRows(m.rows)
+		return m, tickCmd() // arm a tick after each rows update
 	case addURIMsg:
 		switch {
 		case msg.err != nil:
@@ -198,19 +203,14 @@ func (m model) View() tea.View {
 	}
 
 	var table string
-	tableHeight := min(maxTableHeight, m.height-6)
-	tableWidth := min(maxTableWidth, m.width-6)
 	if len(m.rows) > 0 {
-		m.table.SetHeight(tableHeight)
-		m.table.SetWidth(tableWidth - len(m.table.Columns())*2) // account for padding
-		m.table.SetRows(m.rows)
 		table = baseStyle.Render(m.table.View()) + "\n  " + m.table.HelpView() + "\n"
 	}
 
 	inputBox := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(lipgloss.Yellow).
-		Width(tableWidth).
+		Width(m.table.Width()).
 		Padding(0, 1).
 		Render(m.input.View())
 
@@ -221,7 +221,7 @@ func (m model) View() tea.View {
 
 	statusLine := lipgloss.NewStyle().
 		Foreground(statusColor).
-		Width(tableWidth).
+		Width(m.table.Width()).
 		Align(lipgloss.Left).
 		Render(statusMsg)
 
