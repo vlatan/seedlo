@@ -57,13 +57,13 @@ func newModel(ses *torrent.Session, cleanup func()) model {
 
 	columns := []table.Column{
 		{Title: "Name", Width: 0}, // the only fluid column
-		{Title: "Status", Width: 14},
-		{Title: "Size", Width: 10},
-		{Title: "Progress", Width: 10},
-		{Title: "Peers", Width: 7},
-		{Title: "Down Speed", Width: 12},
-		{Title: "Up Speed", Width: 12},
-		{Title: "ETA", Width: 9},
+		{Title: "Status", Width: 11},
+		{Title: "Size", Width: 8},
+		{Title: "Progress", Width: 8},
+		{Title: "Peers", Width: 5},
+		{Title: "Down Speed", Width: 10},
+		{Title: "Up Speed", Width: 10},
+		{Title: "ETA", Width: 7},
 	}
 
 	t := table.New(table.WithColumns(columns))
@@ -210,7 +210,7 @@ func (m model) View() tea.View {
 	inputBox := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(lipgloss.Yellow).
-		Width(m.table.Width()+2).
+		Width(m.table.Width()+2). // account for padding on the input
 		Padding(0, 1).
 		Render(m.input.View())
 
@@ -235,11 +235,10 @@ func (m model) View() tea.View {
 }
 
 func (m *model) resizeTable(total int) {
-	const cellPad = 2                           // cells/header padding (0, 1)
+	const cellPad = 2                           // cells padding (0, 1)
 	frame := baseStyle.GetHorizontalFrameSize() // border + padding + margin
 
-	cols := m.table.Columns()
-	fixed := 0
+	fixed, cols := 0, m.table.Columns()
 	for _, c := range cols[1:] {
 		fixed += c.Width
 	}
