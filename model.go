@@ -126,7 +126,6 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "tab":
 			if m.table.Focused() {
 				m.table.Blur()
-
 				return m, m.input.Focus()
 			}
 
