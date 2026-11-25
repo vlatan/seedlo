@@ -105,6 +105,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
+
+		// Global keys
 		switch msg.String() {
 		case "ctrl+c":
 			if m.quitting {
@@ -112,6 +114,11 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			m.quitting = true
 			return m, tea.Batch(m.spinner.Tick, m.exitCmd)
+		case "tab":
+			return m.toggleFocus()
+		}
+
+		switch msg.String() {
 		case "enter":
 			if m.input.Focused() {
 				return m, addURICmd(m.ses, m.input.Value())
@@ -123,8 +130,6 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				)
 			}
 			return m, nil // swallow the enter press
-		case "tab":
-			return m.toggleFocus()
 		case "s":
 			if m.table.Focused() {
 				if t, ok := m.selected(); ok {
