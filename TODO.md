@@ -1,4 +1,4 @@
 - Implement torrent selecting and actions on them, like delete, stop, see details, etc.
-- Use list of torrents instead of map if the bubbles table is scrollable out of the box
+- Provide progress bar in the progress column.
 - Provide config for enabling debug, custom dirs and other flags
 - Provide help legend.
