@@ -56,7 +56,7 @@ type model struct {
 func newModel(ses *torrent.Session, cleanup func()) model {
 
 	columns := []table.Column{
-		{Title: "Name", Width: 28},
+		{Title: "Name", Width: 0}, // the only fluid column
 		{Title: "Status", Width: 14},
 		{Title: "Size", Width: 10},
 		{Title: "Progress", Width: 10},
@@ -144,9 +144,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
 		tableHeight := min(maxTableHeight, m.height-6)
-		tableWidth := min(maxTableWidth, m.width-6)
 		m.table.SetHeight(tableHeight)
-		m.table.SetWidth(tableWidth)
+		tableWidth := min(maxTableWidth, m.width-6)
+		m.resizeTable(tableWidth)
 	case tickMsg:
 		return m, fetchRowsCmd(maps.Clone(m.torrents))
 	case spinner.TickMsg:
@@ -210,7 +210,7 @@ func (m model) View() tea.View {
 	inputBox := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(lipgloss.Yellow).
-		Width(m.table.Width()).
+		Width(m.table.Width()+2).
 		Padding(0, 1).
 		Render(m.input.View())
 
@@ -232,4 +232,20 @@ func (m model) View() tea.View {
 	v.AltScreen = true
 
 	return v
+}
+
+func (m *model) resizeTable(total int) {
+	const cellPad = 2                           // cells/header padding (0, 1)
+	frame := baseStyle.GetHorizontalFrameSize() // border + padding + margin
+
+	cols := m.table.Columns()
+	fixed := 0
+	for _, c := range cols[1:] {
+		fixed += c.Width
+	}
+	overhead := frame + len(cols)*cellPad
+
+	cols[0].Width = max(total-overhead-fixed, 10) // 10 = minimum for the fluid column
+	m.table.SetColumns(cols)
+	m.table.SetWidth(total - frame)
 }
