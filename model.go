@@ -148,6 +148,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		tableWidth := min(maxTableWidth, m.width-6)
 		m.resizeTable(tableWidth)
 	case tickMsg:
+		if m.quitting {
+			return m, nil
+		}
 		return m, fetchRowsCmd(maps.Clone(m.torrents))
 	case spinner.TickMsg:
 		m.spinner, cmd = m.spinner.Update(msg)
