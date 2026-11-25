@@ -19,8 +19,7 @@ var (
 	maxTableHeight = 8
 	maxTableWidth  = 120
 	baseStyle      = lipgloss.NewStyle().
-			BorderStyle(lipgloss.RoundedBorder()).
-			BorderForeground(lipgloss.Color("240"))
+			BorderStyle(lipgloss.RoundedBorder())
 )
 
 type exitMsg struct{}
@@ -205,14 +204,20 @@ func (m model) View() tea.View {
 		return v
 	}
 
+	inputBorderColor, tableBorderColor := lipgloss.Color("3"), lipgloss.Color("240")
+	if m.table.Focused() {
+		inputBorderColor, tableBorderColor = lipgloss.Color("240"), lipgloss.Color("3")
+	}
+
 	var table string
 	if len(m.rows) > 0 {
-		table = baseStyle.Render(m.table.View()) + "\n  " + m.table.HelpView() + "\n"
+		table = baseStyle.BorderForeground(tableBorderColor).
+			Render(m.table.View()) + "\n  " + m.table.HelpView() + "\n"
 	}
 
 	inputBox := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
-		BorderForeground(lipgloss.Yellow).
+		BorderForeground(inputBorderColor).
 		Width(m.table.Width()+2). // account for padding on the input
 		Padding(0, 1).
 		Render(m.input.View())
