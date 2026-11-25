@@ -16,7 +16,7 @@ import (
 const maxDots = 3
 
 var (
-	maxTableHeight = 7
+	maxTableHeight = 8
 	maxTableWidth  = 120
 	baseStyle      = lipgloss.NewStyle().
 			BorderStyle(lipgloss.RoundedBorder()).
@@ -56,7 +56,7 @@ type model struct {
 func newModel(ses *torrent.Session, cleanup func()) model {
 
 	columns := []table.Column{
-		{Title: "Name", Width: 15},
+		{Title: "Name", Width: 28},
 		{Title: "Status", Width: 14},
 		{Title: "Size", Width: 10},
 		{Title: "Progress", Width: 10},
@@ -66,11 +66,7 @@ func newModel(ses *torrent.Session, cleanup func()) model {
 		{Title: "ETA", Width: 9},
 	}
 
-	t := table.New(
-		table.WithColumns(columns),
-		table.WithHeight(maxTableHeight),
-		table.WithWidth(maxTableWidth),
-	)
+	t := table.New(table.WithColumns(columns))
 
 	s := table.DefaultStyles()
 	s.Header = s.Header.
@@ -202,13 +198,8 @@ func (m model) View() tea.View {
 	tableWidth := min(maxTableWidth, m.width-6)
 	if len(m.rows) > 0 {
 		m.table.SetHeight(tableHeight)
-		m.table.SetWidth(tableWidth)
+		m.table.SetWidth(tableWidth - len(m.table.Columns())*2) // account for padding
 		m.table.SetRows(m.rows)
-		columns := m.table.Columns()
-		if len(columns) > 0 {
-			columns[0].Width = 12
-			m.table.SetColumns(columns)
-		}
 		table = baseStyle.Render(m.table.View()) + "\n  " + m.table.HelpView() + "\n"
 	}
 
@@ -218,8 +209,6 @@ func (m model) View() tea.View {
 		Width(tableWidth).
 		Padding(0, 1).
 		Render(m.input.View())
-
-	str = lipgloss.JoinVertical(lipgloss.Left, table, inputBox)
 
 	statusMsg, statusColor := m.status, lipgloss.Color("8") // gray
 	if m.err != nil {
@@ -232,7 +221,7 @@ func (m model) View() tea.View {
 		Align(lipgloss.Left).
 		Render(statusMsg)
 
-	str = lipgloss.JoinVertical(lipgloss.Left, str, statusLine)
+	str = lipgloss.JoinVertical(lipgloss.Left, table, inputBox, statusLine)
 	str = lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, str)
 
 	v := tea.NewView(str)
