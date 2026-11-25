@@ -11,3 +11,8 @@ https://github.com/charmbracelet/bubbletea/blob/main/examples/table/main.go
 - Use different border collor on focus
 - Provide config for enabling debug, custom dirs and other flags
 - Provide help legend.
+
+Note:
+
+- Do not mutate the *model in a goroutine (cmd), you risk data race.
+- Do not mutate the model in the View() method, it's a value-reciever method.
