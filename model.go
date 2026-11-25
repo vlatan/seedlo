@@ -116,9 +116,13 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.input.Focused() {
 				return m, addURICmd(m.ses, m.input.Value())
 			}
-			return m, tea.Batch(
-				tea.Printf("Let's go to %s!", m.table.SelectedRow()[0]),
-			)
+			if _, ok := m.selected(); ok {
+				// TODO: Probably see torrent details
+				return m, tea.Batch(
+					tea.Printf("Let's go to %s!", m.table.SelectedRow()[0]),
+				)
+			}
+			return m, nil // swallow the enter press
 		case "tab":
 			if m.table.Focused() {
 				m.table.Blur()
