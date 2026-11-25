@@ -128,8 +128,13 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 			m.table.Focus()
 			m.input.Blur()
+		case "s":
+			if m.table.Focused() {
+				if t, ok := m.selected(); ok {
+					return m, stopCmd(t)
+				}
+			}
 		}
-
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
 		tableHeight := min(maxTableHeight, m.height-6)
@@ -167,6 +172,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		})
 	case clearStatusMsg:
 		m.status = "" // leave m.err as it is
+	case errMsg:
+		m.err = msg
+		m.status = ""
 	case exitMsg:
 		return m, tea.Quit
 	}
@@ -244,4 +252,12 @@ func (m *model) resizeTable(total int) {
 	cols[0].Width = max(total-overhead-fixed, 10) // 10 = minimum for the fluid column
 	m.table.SetColumns(cols)
 	m.table.SetWidth(total - frame)
+}
+
+func (m model) selected() (*torrent.Torrent, bool) {
+	i := m.table.Cursor()
+	if i < 0 || i >= len(m.torrents) {
+		return nil, false
+	}
+	return m.torrents[i], true
 }
