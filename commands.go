@@ -31,6 +31,15 @@ func stopCmd(tor *torrent.Torrent) tea.Cmd {
 	}
 }
 
+func removeCmd(ses *torrent.Session, tor *torrent.Torrent) tea.Cmd {
+	return func() tea.Msg {
+		if err := ses.RemoveTorrent(tor.ID(), true); err != nil {
+			return errMsg{err}
+		}
+		return statusMsg{status: "Removed: " + tor.Name()}
+	}
+}
+
 func (m model) addCmd() tea.Msg {
 	tor, duplicate, err := addURI(m.ses, m.input.Value())
 	if err != nil {

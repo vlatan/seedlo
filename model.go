@@ -142,6 +142,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				)
 			case key.Matches(msg, m.keys.stopTorrent):
 				return m, stopCmd(t)
+			case key.Matches(msg, m.keys.removeTorrent):
+				return m, removeCmd(m.ses, t)
 			}
 		}
 

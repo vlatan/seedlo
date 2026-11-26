@@ -11,8 +11,8 @@ type keyMap struct {
 	detailsTorrent key.Binding
 	stopTorrent    key.Binding
 	startTorrent   key.Binding
-	delTorrent     key.Binding
-	delTorData     key.Binding
+	removeTorrent  key.Binding
+	removeTorData  key.Binding
 	toggleFocus    key.Binding
 	help           key.Binding
 	quit           key.Binding
@@ -34,10 +34,10 @@ func (k keyMap) FullHelp() [][]key.Binding {
 	return append(
 		k.tableKeyMap.FullHelp(),
 		[]key.Binding{
-			k.detailsTorrent, k.stopTorrent, k.startTorrent, k.delTorrent,
+			k.detailsTorrent, k.stopTorrent, k.startTorrent, k.removeTorrent,
 		},
 		[]key.Binding{
-			k.delTorData, k.toggleFocus, k.help, k.quit,
+			k.removeTorData, k.toggleFocus, k.help, k.quit,
 		},
 	)
 }
@@ -61,13 +61,13 @@ var keys = keyMap{
 		key.WithKeys("S"),
 		key.WithHelp("S", "start torrent"),
 	),
-	delTorrent: key.NewBinding(
-		key.WithKeys("x"),
-		key.WithHelp("x", "delete torrent"),
+	removeTorrent: key.NewBinding(
+		key.WithKeys("r"),
+		key.WithHelp("r", "remove torrent"),
 	),
-	delTorData: key.NewBinding(
-		key.WithKeys("X"),
-		key.WithHelp("X", "delete torrent+data"),
+	removeTorData: key.NewBinding(
+		key.WithKeys("R"),
+		key.WithHelp("R", "remove torrent+data"),
 	),
 	toggleFocus: key.NewBinding(
 		key.WithKeys("tab"),
