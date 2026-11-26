@@ -24,6 +24,6 @@ func stopCmd(tor *torrent.Torrent) tea.Cmd {
 		if err := tor.Stop(); err != nil {
 			return errMsg{err}
 		}
-		return statusMsg("Stopped: " + tor.Name())
+		return statusMsg{status: "Stopped: " + tor.Name()}
 	}
 }

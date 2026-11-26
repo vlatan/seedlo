@@ -26,10 +26,14 @@ var (
 type exitMsg struct{}
 type tickMsg time.Time
 type clearStatusMsg struct{}
-type statusMsg string
+type statusMsg struct {
+	status     string
+	resetInput bool
+}
 type errMsg struct{ err error }
 
-func (e errMsg) Error() string { return e.err.Error() }
+func (s statusMsg) String() string { return s.status }
+func (e errMsg) Error() string     { return e.err.Error() }
 
 type model struct {
 	ses           *torrent.Session
@@ -162,16 +166,12 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.torrents = msg.torrents
 		m.table.SetRows(msg.rows)
 		return m, tickCmd() // arm a tick after each rows update
-	case statusURIMsg:
-		m.err = nil
-		m.status = string(msg)
-		m.input.Reset()
-		return m, tea.Tick(5*time.Second, func(time.Time) tea.Msg {
-			return clearStatusMsg{}
-		})
 	case statusMsg:
 		m.err = nil
-		m.status = string(msg)
+		m.status = msg.status
+		if msg.resetInput {
+			m.input.Reset()
+		}
 		return m, tea.Tick(5*time.Second, func(time.Time) tea.Msg {
 			return clearStatusMsg{}
 		})
