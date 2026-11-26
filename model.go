@@ -123,7 +123,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		// Focused input keys
 		if m.input.Focused() && key.Matches(msg, m.keys.addTorrent) {
-			return m, m.addURICmd
+			return m, m.addCmd
 		}
 
 		// Full help on focused table
