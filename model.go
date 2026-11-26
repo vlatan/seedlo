@@ -230,7 +230,7 @@ func (m model) View() tea.View {
 		Padding(0, 1).
 		Render(m.input.View())
 
-	helpView := m.help.View(m.keys) + "\n"
+	helpView := m.help.View(m.keys)
 
 	statusMsg, statusColor := m.status, lipgloss.Color("8") // gray
 	if m.err != nil {
