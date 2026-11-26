@@ -117,8 +117,6 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case key.Matches(msg, m.keys.toggleFocus):
 			m.help.ShowAll = false
 			return m.toggleFocus()
-		case key.Matches(msg, m.keys.help):
-			m.help.ShowAll = !m.help.ShowAll
 		case key.Matches(msg, m.keys.quit):
 			if m.quitting {
 				return m, nil
@@ -141,6 +139,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				)
 			case key.Matches(msg, m.keys.stopTorrent):
 				return m, stopCmd(t)
+			case key.Matches(msg, m.keys.help):
+				m.help.ShowAll = !m.help.ShowAll
 			}
 		}
 
