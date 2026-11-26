@@ -209,11 +209,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m model) View() tea.View {
 
-	var str string
 	if m.quitting {
 		frame := m.spinner.View()
 		pad := strings.Repeat(" ", max(maxDots-lipgloss.Width(frame), 0))
-		str = "Exiting, please wait" + frame + pad
+		str := "Exiting, please wait" + frame + pad
 		str = lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, str)
 		v := tea.NewView(str)
 		v.AltScreen = true
@@ -253,7 +252,7 @@ func (m model) View() tea.View {
 	spacer := lipgloss.NewStyle().Height(lipgloss.Height(below)).Render("")
 	pad := lipgloss.NewStyle().Height(3).Render("") // Raise the core from the true center
 	block := lipgloss.JoinVertical(lipgloss.Left, spacer, core, below, pad)
-	str = lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, block)
+	str := lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, block)
 
 	v := tea.NewView(str)
 	v.AltScreen = true
