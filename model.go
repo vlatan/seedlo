@@ -240,18 +240,18 @@ func (m model) View() tea.View {
 		statusMsg, statusColor = m.err.Error(), lipgloss.Red
 	}
 
-	statusLine := lipgloss.NewStyle().
-		Foreground(statusColor).
-		Width(m.table.Width() - 2).
-		Align(lipgloss.Left).
-		Render(statusMsg)
-
 	if statusMsg != "" {
+		statusLine := lipgloss.NewStyle().
+			Foreground(statusColor).
+			Width(m.table.Width() - 2).
+			Align(lipgloss.Left).
+			Render(statusMsg)
 		below = lipgloss.JoinVertical(lipgloss.Left, below, statusLine)
 	}
 
 	spacer := lipgloss.NewStyle().Height(lipgloss.Height(below)).Render("")
-	block := lipgloss.JoinVertical(lipgloss.Left, spacer, core, below)
+	pad := lipgloss.NewStyle().Height(5).Render("") // Raise the core from the true center
+	block := lipgloss.JoinVertical(lipgloss.Left, spacer, core, below, pad)
 	str = lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, block)
 
 	v := tea.NewView(str)
