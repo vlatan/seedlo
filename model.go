@@ -239,7 +239,7 @@ func (m model) View() tea.View {
 
 	statusLine := lipgloss.NewStyle().
 		Foreground(statusColor).
-		Width(m.table.Width()).
+		Width(m.table.Width() - 2).
 		Align(lipgloss.Left).
 		Render(statusMsg)
 
