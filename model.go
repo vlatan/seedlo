@@ -4,6 +4,8 @@ import (
 	"strings"
 	"time"
 
+	"charm.land/bubbles/v2/help"
+	"charm.land/bubbles/v2/key"
 	"charm.land/bubbles/v2/spinner"
 	"charm.land/bubbles/v2/table"
 	"charm.land/bubbles/v2/textinput"
@@ -39,14 +41,16 @@ func tickCmd() tea.Cmd {
 
 type model struct {
 	ses           *torrent.Session
+	torrents      []*torrent.Torrent
 	width, height int
 	table         table.Model
 	input         textinput.Model
 	spinner       spinner.Model
-	torrents      []*torrent.Torrent
 	quitting      bool
 	status        string
 	err           error
+	keys          keyMap
+	help          help.Model
 	cleanup       func()
 }
 
@@ -92,6 +96,8 @@ func newModel(ses *torrent.Session, cleanup func()) model {
 		table:   t,
 		input:   ti,
 		spinner: sp,
+		keys:    keys,
+		help:    help.New(),
 		cleanup: cleanup,
 	}
 }
@@ -107,30 +113,33 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 
 		// Global keys
-		switch msg.String() {
-		case "ctrl+c":
+		switch {
+		case key.Matches(msg, m.keys.toggleFocus):
+			m.help.ShowAll = false
+			return m.toggleFocus()
+		case key.Matches(msg, m.keys.help):
+			m.help.ShowAll = !m.help.ShowAll
+		case key.Matches(msg, m.keys.quit):
 			if m.quitting {
 				return m, nil
 			}
 			m.quitting = true
 			return m, tea.Batch(m.spinner.Tick, m.exitCmd)
-		case "tab":
-			return m.toggleFocus()
 		}
 
 		// Focused input keys
-		if m.input.Focused() && msg.String() == "enter" {
+		if m.input.Focused() && key.Matches(msg, m.keys.addTorrent) {
 			return m, m.addURICmd()
 		}
 
 		// Focused table and selected row keys
 		if t, ok := m.selectedTorrent(); ok && m.table.Focused() {
-			switch msg.String() {
-			case "enter":
+			switch {
+			case key.Matches(msg, m.keys.addTorrent):
 				return m, tea.Batch(
 					tea.Printf("Let's go to %s!", m.table.SelectedRow()[0]),
 				)
-			case "s":
+			case key.Matches(msg, m.keys.stopTorrent):
 				return m, stopCmd(t)
 			}
 		}
@@ -141,6 +150,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.table.SetHeight(tableHeight)
 		tableWidth := min(maxTableWidth, m.width-6)
 		m.resizeTable(tableWidth)
+		m.help.SetWidth(tableWidth)
 	case tickMsg:
 		if m.quitting {
 			return m, nil
@@ -210,7 +220,7 @@ func (m model) View() tea.View {
 	var table string
 	if len(m.torrents) > 0 {
 		table = baseStyle.BorderForeground(tableBorderColor).
-			Render(m.table.View()) + "\n  " + m.table.HelpView() + "\n"
+			Render(m.table.View())
 	}
 
 	inputBox := lipgloss.NewStyle().
@@ -219,6 +229,8 @@ func (m model) View() tea.View {
 		Width(m.table.Width()+2). // account for padding on the input
 		Padding(0, 1).
 		Render(m.input.View())
+
+	helpView := m.help.View(m.keys) + "\n"
 
 	statusMsg, statusColor := m.status, lipgloss.Color("8") // gray
 	if m.err != nil {
@@ -231,7 +243,7 @@ func (m model) View() tea.View {
 		Align(lipgloss.Left).
 		Render(statusMsg)
 
-	str = lipgloss.JoinVertical(lipgloss.Left, table, inputBox, statusLine)
+	str = lipgloss.JoinVertical(lipgloss.Left, table, inputBox, helpView, statusLine)
 	str = lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, str)
 
 	v := tea.NewView(str)
@@ -264,12 +276,15 @@ func (m model) selectedTorrent() (*torrent.Torrent, bool) {
 }
 
 func (m model) toggleFocus() (tea.Model, tea.Cmd) {
+
 	if m.table.Focused() {
 		m.table.Blur()
+		m.keys.inputFocused = true
 		return m, m.input.Focus()
 	}
 
 	m.table.Focus()
 	m.input.Blur()
+	m.keys.inputFocused = false
 	return m, nil
 }
