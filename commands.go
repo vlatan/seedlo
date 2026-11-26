@@ -9,6 +9,9 @@ type errMsg error
 
 func stopCmd(tor *torrent.Torrent) tea.Cmd {
 	return func() tea.Msg {
-		return errMsg(tor.Stop())
+		if err := tor.Stop(); err != nil {
+			return errMsg(err)
+		}
+		return nil
 	}
 }
