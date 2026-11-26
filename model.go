@@ -26,18 +26,10 @@ var (
 type exitMsg struct{}
 type tickMsg time.Time
 type clearStatusMsg struct{}
+type statusMsg string
+type errMsg struct{ err error }
 
-func (m model) exitCmd() tea.Msg {
-	if m.cleanup != nil {
-		m.cleanup()
-	}
-	return exitMsg{}
-}
-func tickCmd() tea.Cmd {
-	return tea.Tick(time.Second, func(t time.Time) tea.Msg {
-		return tickMsg(t)
-	})
-}
+func (e errMsg) Error() string { return e.err.Error() }
 
 type model struct {
 	ses           *torrent.Session
@@ -127,7 +119,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		// Focused input keys
 		if m.input.Focused() && key.Matches(msg, m.keys.addTorrent) {
-			return m, m.addURICmd()
+			return m, m.addURICmd
 		}
 
 		// Full help on focused table
@@ -170,25 +162,21 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.torrents = msg.torrents
 		m.table.SetRows(msg.rows)
 		return m, tickCmd() // arm a tick after each rows update
-	case addURIMsg:
-		switch {
-		case msg.err != nil:
-			m.err = msg.err
-			m.status = ""
-		case msg.duplicate:
-			m.err = nil
-			m.status = "Already added: " + msg.tor.Name()
-			m.input.Reset()
-		default:
-			m.err = nil
-			m.status = "Added: " + msg.tor.Name()
-			m.input.Reset()
-		}
+	case statusURIMsg:
+		m.err = nil
+		m.status = string(msg)
+		m.input.Reset()
+		return m, tea.Tick(5*time.Second, func(time.Time) tea.Msg {
+			return clearStatusMsg{}
+		})
+	case statusMsg:
+		m.err = nil
+		m.status = string(msg)
 		return m, tea.Tick(5*time.Second, func(time.Time) tea.Msg {
 			return clearStatusMsg{}
 		})
 	case clearStatusMsg:
-		m.status = "" // leave m.err as it is
+		m.status = ""
 	case errMsg:
 		m.err = msg
 		m.status = ""

@@ -9,17 +9,18 @@ import (
 	"github.com/cenkalti/rain/v2/torrent"
 )
 
-type addURIMsg struct {
-	tor       *torrent.Torrent
-	duplicate bool
-	err       error
-}
+type statusURIMsg string
 
-func (m model) addURICmd() tea.Cmd {
-	return func() tea.Msg {
-		tor, duplicate, err := addURI(m.ses, m.input.Value())
-		return addURIMsg{tor, duplicate, err}
+func (m model) addURICmd() tea.Msg {
+	tor, duplicate, err := addURI(m.ses, m.input.Value())
+	if err != nil {
+		return errMsg{err}
 	}
+	if duplicate {
+		return statusURIMsg("Already added: " + tor.Name())
+	}
+
+	return statusURIMsg("Added: " + tor.Name())
 }
 
 func addURI(ses *torrent.Session, uri string) (*torrent.Torrent, bool, error) {
