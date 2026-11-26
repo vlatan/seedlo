@@ -130,6 +130,13 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, m.addURICmd()
 		}
 
+		// Full help on focused table
+		if m.table.Focused() {
+			if key.Matches(msg, m.keys.help) {
+				m.help.ShowAll = !m.help.ShowAll
+			}
+		}
+
 		// Focused table and selected row keys
 		if t, ok := m.selectedTorrent(); ok && m.table.Focused() {
 			switch {
@@ -139,8 +146,6 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				)
 			case key.Matches(msg, m.keys.stopTorrent):
 				return m, stopCmd(t)
-			case key.Matches(msg, m.keys.help):
-				m.help.ShowAll = !m.help.ShowAll
 			}
 		}
 
@@ -219,20 +224,18 @@ func (m model) View() tea.View {
 		inputBorderColor, tableBorderColor = lipgloss.Color("240"), lipgloss.Color("3")
 	}
 
-	var table string
-	if len(m.torrents) > 0 {
-		table = baseStyle.BorderForeground(tableBorderColor).
-			Render(m.table.View())
-	}
+	table := baseStyle.BorderForeground(tableBorderColor).
+		Render(m.table.View())
 
 	inputBox := baseStyle.BorderForeground(inputBorderColor).
 		Width(m.table.Width()+2). // account for horizontal padding
 		Padding(0, 1).
 		Render(m.input.View())
 
-	help := m.help.View(m.keys)
+	core := lipgloss.JoinVertical(lipgloss.Left, table, inputBox)
+	below := m.help.View(m.keys)
 
-	statusMsg, statusColor := m.status, lipgloss.Color("8") // gray
+	statusMsg, statusColor := m.status, lipgloss.Yellow
 	if m.err != nil {
 		statusMsg, statusColor = m.err.Error(), lipgloss.Red
 	}
@@ -243,8 +246,13 @@ func (m model) View() tea.View {
 		Align(lipgloss.Left).
 		Render(statusMsg)
 
-	str = lipgloss.JoinVertical(lipgloss.Left, table, inputBox, help, statusLine)
-	str = lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, str)
+	if statusMsg != "" {
+		below = lipgloss.JoinVertical(lipgloss.Left, below, statusLine)
+	}
+
+	spacer := lipgloss.NewStyle().Height(lipgloss.Height(below)).Render("")
+	block := lipgloss.JoinVertical(lipgloss.Left, spacer, core, below)
+	str = lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, block)
 
 	v := tea.NewView(str)
 	v.AltScreen = true
