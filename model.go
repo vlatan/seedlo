@@ -144,6 +144,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		}
 
+	// Set widths/heights for the elements
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
 		tableHeight := min(maxTableHeight, m.height-6)
@@ -151,6 +152,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		tableWidth := min(maxTableWidth, m.width-6)
 		m.resizeTable(tableWidth)
 		m.help.SetWidth(tableWidth)
+		m.input.SetWidth(tableWidth - 6)
 	case tickMsg:
 		if m.quitting {
 			return m, nil
@@ -223,10 +225,8 @@ func (m model) View() tea.View {
 			Render(m.table.View())
 	}
 
-	inputBox := lipgloss.NewStyle().
-		Border(lipgloss.RoundedBorder()).
-		BorderForeground(inputBorderColor).
-		Width(m.table.Width()+2). // account for padding on the input
+	inputBox := baseStyle.BorderForeground(inputBorderColor).
+		Width(m.table.Width()+2). // account for horizontal padding
 		Padding(0, 1).
 		Render(m.input.View())
 
