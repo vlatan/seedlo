@@ -140,7 +140,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// Focused table and selected row keys
 		if t, ok := m.selectedTorrent(); ok && m.table.Focused() {
 			switch {
-			case key.Matches(msg, m.keys.addTorrent):
+			case key.Matches(msg, m.keys.detailsTorrent):
 				return m, tea.Batch(
 					tea.Printf("Let's go to %s!", m.table.SelectedRow()[0]),
 				)
@@ -196,7 +196,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, tea.Quit
 	}
 
-	// Update input or table for each key press or msg that was not caught above
+	// Update input or table for each key press,
+	// or msg that was not caught above
 	if m.table.Focused() {
 		m.table, cmd = m.table.Update(msg)
 	} else {

@@ -6,15 +6,16 @@ import (
 )
 
 type keyMap struct {
-	tableKeyMap  table.KeyMap
-	addTorrent   key.Binding
-	stopTorrent  key.Binding
-	startTorrent key.Binding
-	delTorrent   key.Binding
-	delTorData   key.Binding
-	toggleFocus  key.Binding
-	help         key.Binding
-	quit         key.Binding
+	tableKeyMap    table.KeyMap
+	addTorrent     key.Binding
+	detailsTorrent key.Binding
+	stopTorrent    key.Binding
+	startTorrent   key.Binding
+	delTorrent     key.Binding
+	delTorData     key.Binding
+	toggleFocus    key.Binding
+	help           key.Binding
+	quit           key.Binding
 
 	inputFocused bool
 }
@@ -33,7 +34,7 @@ func (k keyMap) FullHelp() [][]key.Binding {
 	return append(
 		k.tableKeyMap.FullHelp(),
 		[]key.Binding{
-			k.addTorrent, k.stopTorrent, k.startTorrent, k.delTorrent,
+			k.detailsTorrent, k.stopTorrent, k.startTorrent, k.delTorrent,
 		},
 		[]key.Binding{
 			k.delTorData, k.toggleFocus, k.help, k.quit,
@@ -47,6 +48,10 @@ var keys = keyMap{
 	addTorrent: key.NewBinding(
 		key.WithKeys("enter"),
 		key.WithHelp("enter", "add torrent"),
+	),
+	detailsTorrent: key.NewBinding(
+		key.WithKeys("enter"),
+		key.WithHelp("enter", "torrent details"),
 	),
 	stopTorrent: key.NewBinding(
 		key.WithKeys("s"),
