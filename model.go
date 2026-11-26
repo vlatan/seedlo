@@ -136,14 +136,16 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// Focused table and selected row keys
 		if t, ok := m.selectedTorrent(); ok && m.table.Focused() {
 			switch {
+			case key.Matches(msg, m.keys.stopTorrent):
+				return m, stopCmd(t)
+			case key.Matches(msg, m.keys.startTorrent):
+				return m, startCmd(t)
+			case key.Matches(msg, m.keys.removeTorrent):
+				return m, removeCmd(m.ses, t)
 			case key.Matches(msg, m.keys.detailsTorrent):
 				return m, tea.Batch(
 					tea.Printf("Let's go to %s!", m.table.SelectedRow()[0]),
 				)
-			case key.Matches(msg, m.keys.stopTorrent):
-				return m, stopCmd(t)
-			case key.Matches(msg, m.keys.removeTorrent):
-				return m, removeCmd(m.ses, t)
 			}
 		}
 

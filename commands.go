@@ -31,6 +31,15 @@ func stopCmd(tor *torrent.Torrent) tea.Cmd {
 	}
 }
 
+func startCmd(tor *torrent.Torrent) tea.Cmd {
+	return func() tea.Msg {
+		if err := tor.Start(); err != nil {
+			return errMsg{err}
+		}
+		return statusMsg{status: "Started: " + tor.Name()}
+	}
+}
+
 func removeCmd(ses *torrent.Session, tor *torrent.Torrent) tea.Cmd {
 	return func() tea.Msg {
 		if err := ses.RemoveTorrent(tor.ID(), true); err != nil {
