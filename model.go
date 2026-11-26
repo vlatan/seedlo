@@ -184,7 +184,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.status = "Added: " + msg.tor.Name()
 			m.input.Reset()
 		}
-		return m, tea.Tick(3*time.Second, func(time.Time) tea.Msg {
+		return m, tea.Tick(5*time.Second, func(time.Time) tea.Msg {
 			return clearStatusMsg{}
 		})
 	case clearStatusMsg:
