@@ -118,25 +118,23 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.toggleFocus()
 		}
 
-		switch msg.String() {
-		case "enter":
-			if m.input.Focused() {
-				return m, m.addURICmd()
-			}
-			if _, ok := m.selected(); ok {
-				// TODO: Probably see torrent details
+		// Focused input keys
+		if m.input.Focused() && msg.String() == "enter" {
+			return m, m.addURICmd()
+		}
+
+		// Focused table and selected row keys
+		if t, ok := m.selectedTorrent(); ok && m.table.Focused() {
+			switch msg.String() {
+			case "enter":
 				return m, tea.Batch(
 					tea.Printf("Let's go to %s!", m.table.SelectedRow()[0]),
 				)
-			}
-			return m, nil // swallow the enter press
-		case "s":
-			if m.table.Focused() {
-				if t, ok := m.selected(); ok {
-					return m, stopCmd(t)
-				}
+			case "s":
+				return m, stopCmd(t)
 			}
 		}
+
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
 		tableHeight := min(maxTableHeight, m.height-6)
@@ -181,6 +179,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, tea.Quit
 	}
 
+	// Update input or table for each key press or msg that was not caught above
 	if m.table.Focused() {
 		m.table, cmd = m.table.Update(msg)
 	} else {
@@ -256,7 +255,7 @@ func (m *model) resizeTable(total int) {
 	m.table.SetWidth(total - frame)
 }
 
-func (m model) selected() (*torrent.Torrent, bool) {
+func (m model) selectedTorrent() (*torrent.Torrent, bool) {
 	i := m.table.Cursor()
 	if i < 0 || i >= len(m.torrents) {
 		return nil, false
