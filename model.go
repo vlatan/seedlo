@@ -251,7 +251,7 @@ func (m model) View() tea.View {
 	}
 
 	spacer := lipgloss.NewStyle().Height(lipgloss.Height(below)).Render("")
-	pad := lipgloss.NewStyle().Height(5).Render("") // Raise the core from the true center
+	pad := lipgloss.NewStyle().Height(3).Render("") // Raise the core from the true center
 	block := lipgloss.JoinVertical(lipgloss.Left, spacer, core, below, pad)
 	str = lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, block)
 
