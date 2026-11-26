@@ -230,7 +230,7 @@ func (m model) View() tea.View {
 		Padding(0, 1).
 		Render(m.input.View())
 
-	helpView := m.help.View(m.keys)
+	help := m.help.View(m.keys)
 
 	statusMsg, statusColor := m.status, lipgloss.Color("8") // gray
 	if m.err != nil {
@@ -243,7 +243,7 @@ func (m model) View() tea.View {
 		Align(lipgloss.Left).
 		Render(statusMsg)
 
-	str = lipgloss.JoinVertical(lipgloss.Left, table, inputBox, helpView, statusLine)
+	str = lipgloss.JoinVertical(lipgloss.Left, table, inputBox, help, statusLine)
 	str = lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, str)
 
 	v := tea.NewView(str)
