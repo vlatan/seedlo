@@ -152,7 +152,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		tableWidth := min(maxTableWidth, m.width-6)
 		m.resizeTable(tableWidth)
 		m.help.SetWidth(tableWidth)
-		m.input.SetWidth(tableWidth - 6)
+		m.input.SetWidth(max(tableWidth-6, 1))
 	case tickMsg:
 		if m.quitting {
 			return m, nil
