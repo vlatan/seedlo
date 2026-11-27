@@ -1,6 +1,7 @@
 /downloads
 /bin
 seedlo
+config.toml
 *.env
 *.log
 *.db

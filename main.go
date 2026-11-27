@@ -1,13 +1,16 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
 	"sync"
 
 	tea "charm.land/bubbletea/v2"
 	clog "github.com/cenkalti/log"
 	"github.com/cenkalti/rain/v2/torrent"
+	"github.com/vlatan/seedlo/config"
 )
 
 var once sync.Once
@@ -21,17 +24,39 @@ func main() {
 
 func run() error {
 
-	f, err := tea.LogToFile("seedlo.log", "debug")
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		return err
+	}
+
+	defPath := filepath.Join(dir, "seedlo", "config.toml")
+	path := flag.String("config", defPath, "path to config file")
+	flag.Parse()
+
+	cfg, err := config.Load(*path)
+	if err != nil {
+		return fmt.Errorf("config error: %w", err)
+	}
+
+	// make sure parent dirs exist
+	for _, p := range []string{cfg.DownloadDir, filepath.Dir(cfg.DBFile), filepath.Dir(cfg.LogFile)} {
+		if err := os.MkdirAll(p, 0o750); err != nil {
+			return fmt.Errorf("cannot create dir: %w", err)
+		}
+	}
+
+	f, err := tea.LogToFile(cfg.LogFile, "debug")
 	if err != nil {
 		return err
 	}
 	defer f.Close()
 
-	torCfg := torrent.DefaultConfig // don't pass a zero-value Config
-	torCfg.CustomLogHandler = clog.NewFileHandler(f)
-	torCfg.DataDirIncludesTorrentID = false
+	rc, err := cfg.Rain(f)
+	if err != nil {
+		return fmt.Errorf("config error: %w", err)
+	}
 
-	ses, err := torrent.NewSession(torCfg)
+	ses, err := torrent.NewSession(rc)
 	if err != nil {
 		return err
 	}
