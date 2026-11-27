@@ -22,7 +22,7 @@ func main() {
 
 func run() error {
 
-	f, err := tea.LogToFile("log.out", "debug")
+	f, err := tea.LogToFile("seedlo.log", "debug")
 	if err != nil {
 		return err
 	}
