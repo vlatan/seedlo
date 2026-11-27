@@ -39,7 +39,7 @@ func run() error {
 		return fmt.Errorf("config error: %w", err)
 	}
 
-	// make sure parent dirs exist
+	// Make sure parent dirs exist
 	for _, p := range []string{cfg.DownloadDir, filepath.Dir(cfg.DBFile), filepath.Dir(cfg.LogFile)} {
 		if err := os.MkdirAll(p, 0o750); err != nil {
 			return fmt.Errorf("cannot create dir: %w", err)
