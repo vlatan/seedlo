@@ -13,6 +13,7 @@ import (
 	"github.com/vlatan/seedlo/config"
 )
 
+const maxLogSize = 10 << 20 // 10 MB
 var once sync.Once
 
 func main() {
@@ -45,6 +46,8 @@ func run() error {
 		}
 	}
 
+	rotateLog(cfg.LogFile)
+
 	f, err := tea.LogToFile(cfg.LogFile, "debug")
 	if err != nil {
 		return err
@@ -74,4 +77,10 @@ func run() error {
 	_, err = tea.NewProgram(m).Run()
 
 	return err
+}
+
+func rotateLog(path string) {
+	if fi, err := os.Stat(path); err == nil && fi.Size() > maxLogSize {
+		_ = os.Rename(path, path+".old") // replaces any previous .old
+	}
 }
