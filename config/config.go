@@ -22,12 +22,7 @@ type Config struct {
 	Debug           bool   `toml:"debug"`
 }
 
-func Default() (Config, error) {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return Config{}, err
-	}
-
+func Default(home string) (Config, error) {
 	return Config{
 		filepath.Join(home, "Downloads"),
 		filepath.Join(home, ".local/share/seedlo/session.db"),
@@ -37,18 +32,22 @@ func Default() (Config, error) {
 	}, nil
 }
 
-func expandHome(p string) string {
+// expandHome replaces the "~" symbol with full home path
+func expandHome(p, home string) string {
 	if p == "~" || strings.HasPrefix(p, "~/") {
-		if home, err := os.UserHomeDir(); err == nil {
-			return filepath.Join(home, p[1:])
-		}
+		return filepath.Join(home, p[1:])
 	}
 	return p
 }
 
 func Load(path string) (Config, error) {
 
-	cfg, err := Default()
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return Config{}, fmt.Errorf("cannot determine home dir: %w", err)
+	}
+
+	cfg, err := Default(home)
 	if err != nil {
 		return Config{}, err
 	}
@@ -93,9 +92,9 @@ func Load(path string) (Config, error) {
 		cfg.Debug = b
 	}
 
-	cfg.DownloadDir = expandHome(cfg.DownloadDir)
-	cfg.DBFile = expandHome(cfg.DBFile)
-	cfg.LogFile = expandHome(cfg.LogFile)
+	cfg.DownloadDir = expandHome(cfg.DownloadDir, home)
+	cfg.DBFile = expandHome(cfg.DBFile, home)
+	cfg.LogFile = expandHome(cfg.LogFile, home)
 
 	return cfg, nil
 }
