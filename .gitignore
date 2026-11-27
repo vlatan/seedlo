@@ -1,5 +1,6 @@
-downloads
+/downloads
+/bin
 seedlo
-bin
-.env
+*.env
 *.log
+*.db
