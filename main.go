@@ -28,11 +28,11 @@ func run() error {
 	}
 	defer f.Close()
 
-	cfg := torrent.DefaultConfig // don't pass a zero-value Config
-	cfg.CustomLogHandler = clog.NewFileHandler(f)
-	cfg.DataDirIncludesTorrentID = false
+	torCfg := torrent.DefaultConfig // don't pass a zero-value Config
+	torCfg.CustomLogHandler = clog.NewFileHandler(f)
+	torCfg.DataDirIncludesTorrentID = false
 
-	ses, err := torrent.NewSession(cfg)
+	ses, err := torrent.NewSession(torCfg)
 	if err != nil {
 		return err
 	}
