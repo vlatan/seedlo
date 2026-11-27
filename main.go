@@ -30,6 +30,8 @@ func run() error {
 
 	cfg := torrent.DefaultConfig // don't pass a zero-value Config
 	cfg.CustomLogHandler = clog.NewFileHandler(f)
+	cfg.DataDirIncludesTorrentID = false
+
 	ses, err := torrent.NewSession(cfg)
 	if err != nil {
 		return err
