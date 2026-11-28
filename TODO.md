@@ -1,3 +1,2 @@
-- Implement remove torrent+data.
 - Implement see torrent details.
 - Restructure the repo in cmd, internal, etc.
