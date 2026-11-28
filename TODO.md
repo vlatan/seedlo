@@ -1,5 +1,3 @@
 - Implement remove torrent+data.
 - Implement see torrent details.
-- Provide progress bar in the progress column.
-- Provide config for enabling debug, custom dirs and other flags
 - Restructure the repo in cmd, internal, etc.
