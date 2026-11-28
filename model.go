@@ -28,7 +28,6 @@ var (
 			BorderStyle(lipgloss.RoundedBorder())
 )
 
-type tickMsg time.Time
 type clearStatusMsg struct{}
 
 type model struct {

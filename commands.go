@@ -11,6 +11,7 @@ import (
 )
 
 type exitMsg struct{}
+type tickMsg time.Time
 type errMsg struct{ err error }
 type statusMsg struct {
 	status     string
