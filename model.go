@@ -99,7 +99,7 @@ func newModel(ses *torrent.Session, cleanup func()) model {
 }
 
 func (m model) Init() tea.Cmd {
-	return tea.Batch(textinput.Blink, fetchTorrentsCmd(m.ses))
+	return tea.Batch(textinput.Blink, updateTorrentsCmd(m.ses))
 }
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -162,11 +162,11 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.quitting {
 			return m, nil
 		}
-		return m, fetchTorrentsCmd(m.ses)
+		return m, updateTorrentsCmd(m.ses)
 	case spinner.TickMsg:
 		m.spinner, cmd = m.spinner.Update(msg)
 		return m, cmd
-	case torrentsUpdateMsg:
+	case updateTorrentsMsg:
 		m.torrents = msg.torrents
 		m.table.SetRows(msg.rows)
 		return m, tickCmd() // arm a tick after each rows update

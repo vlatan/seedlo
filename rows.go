@@ -11,12 +11,12 @@ import (
 	"github.com/dustin/go-humanize"
 )
 
-type torrentsUpdateMsg struct {
+type updateTorrentsMsg struct {
 	torrents []*torrent.Torrent // sorted
 	rows     []table.Row        // rows[i] belongs to torrents[i]
 }
 
-func fetchTorrentsCmd(ses *torrent.Session) tea.Cmd {
+func updateTorrentsCmd(ses *torrent.Session) tea.Cmd {
 	return func() tea.Msg {
 		torrents := ses.ListTorrents()
 		slices.SortFunc(torrents, func(a, b *torrent.Torrent) int {
@@ -30,7 +30,7 @@ func fetchTorrentsCmd(ses *torrent.Session) tea.Cmd {
 		for i, tor := range torrents {
 			rows[i] = makeRow(tor)
 		}
-		return torrentsUpdateMsg{torrents, rows}
+		return updateTorrentsMsg{torrents, rows}
 	}
 }
 
