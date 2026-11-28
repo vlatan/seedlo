@@ -155,7 +155,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		}
 
-		// Focused table and selected row keys
+		// Focused table and selected row
 		if t, ok := m.selectedTorrent(); ok && m.table.Focused() {
 			switch {
 			case key.Matches(msg, m.keys.stop):
