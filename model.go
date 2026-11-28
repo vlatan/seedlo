@@ -258,12 +258,12 @@ func (m model) View() tea.View {
 	var msgColor color.Color
 
 	switch {
-	case m.pending != nil:
-		msg, msgColor = m.status, dangerColor
 	case m.status != "":
 		msg, msgColor = "[OK] "+m.status, infoColor
 	case m.err != nil:
 		msg, msgColor = "[WARN] "+m.err.Error(), warnColor
+	case m.pending != nil:
+		msg, msgColor = m.status, dangerColor
 	}
 
 	if msg != "" {
