@@ -1,6 +1,7 @@
 package main
 
 import (
+	"image/color"
 	"strings"
 	"time"
 
@@ -19,6 +20,9 @@ const maxDots = 3
 var (
 	maxTableHeight = 8
 	maxTableWidth  = 120
+	infoColor      = lipgloss.Color("#22c55e")
+	warnColor      = lipgloss.Color("#eab308")
+	dangerColor    = lipgloss.Color("#ef4444")
 	baseStyle      = lipgloss.NewStyle().
 			BorderStyle(lipgloss.RoundedBorder())
 )
@@ -227,17 +231,22 @@ func (m model) View() tea.View {
 	core := lipgloss.JoinVertical(lipgloss.Left, table, inputBox)
 	below := m.help.View(m.keys)
 
-	statusMsg, statusColor := m.status, lipgloss.Yellow
-	if m.err != nil {
-		statusMsg, statusColor = m.err.Error(), lipgloss.Red
+	var msg string
+	var msgColor color.Color
+
+	switch {
+	case m.status != "":
+		msg, msgColor = "[OK] "+m.status, infoColor
+	case m.err != nil:
+		msg, msgColor = "[WARN] "+m.err.Error(), warnColor
 	}
 
-	if statusMsg != "" {
+	if msg != "" {
 		statusLine := lipgloss.NewStyle().
-			Foreground(statusColor).
+			Foreground(msgColor).
 			Width(m.table.Width() - 2).
 			Align(lipgloss.Left).
-			Render(statusMsg)
+			Render(msg)
 		below = lipgloss.JoinVertical(lipgloss.Left, below, statusLine)
 	}
 
