@@ -28,17 +28,8 @@ var (
 			BorderStyle(lipgloss.RoundedBorder())
 )
 
-type exitMsg struct{}
 type tickMsg time.Time
 type clearStatusMsg struct{}
-type statusMsg struct {
-	status     string
-	resetInput bool
-}
-type errMsg struct{ err error }
-
-func (s statusMsg) String() string { return s.status }
-func (e errMsg) Error() string     { return e.err.Error() }
 
 type model struct {
 	ses           *torrent.Session
@@ -156,7 +147,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 
 		// Focused table and selected row
-		if t, ok := m.selectedTorrent(); ok && m.table.Focused() {
+		if t, ok := m.selected(); ok && m.table.Focused() {
 			switch {
 			case key.Matches(msg, m.keys.stop):
 				return m, stopCmd(t)
@@ -301,7 +292,7 @@ func (m *model) resizeTable(total int) {
 	m.table.SetWidth(total - frame)
 }
 
-func (m model) selectedTorrent() (*torrent.Torrent, bool) {
+func (m model) selected() (*torrent.Torrent, bool) {
 	i := m.table.Cursor()
 	if i < 0 || i >= len(m.torrents) {
 		return nil, false

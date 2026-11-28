@@ -10,12 +10,23 @@ import (
 	"github.com/cenkalti/rain/v2/torrent"
 )
 
+type exitMsg struct{}
+type errMsg struct{ err error }
+type statusMsg struct {
+	status     string
+	resetInput bool
+}
+
+func (e errMsg) Error() string     { return e.err.Error() }
+func (s statusMsg) String() string { return s.status }
+
 func (m model) exitCmd() tea.Msg {
 	if m.cleanup != nil {
 		m.cleanup()
 	}
 	return exitMsg{}
 }
+
 func tickCmd() tea.Cmd {
 	return tea.Tick(time.Second, func(t time.Time) tea.Msg {
 		return tickMsg(t)
