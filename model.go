@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"image/color"
 	"strings"
 	"time"
@@ -48,6 +49,7 @@ type model struct {
 	spinner       spinner.Model
 	quitting      bool
 	status        string
+	pending       *torrent.Torrent
 	err           error
 	keys          keyMap
 	help          help.Model
@@ -112,6 +114,22 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
 
+		// Pending torrent data deletion
+		if m.pending != nil {
+			switch {
+			case key.Matches(msg, m.keys.approve):
+				cmd := removeDataCmd(m.ses, m.pending)
+				m.pending = nil
+				m.status = ""
+				return m, cmd
+			case key.Matches(msg, m.keys.cancel):
+				m.pending = nil
+				m.status = ""
+				return m, nil
+			}
+			return m, nil // swallow all other keys while confirming
+		}
+
 		// Global keys
 		switch {
 		case key.Matches(msg, m.keys.toggleFocus):
@@ -126,7 +144,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 
 		// Focused input keys
-		if m.input.Focused() && key.Matches(msg, m.keys.addTorrent) {
+		if m.input.Focused() && key.Matches(msg, m.keys.add) {
 			return m, m.addCmd
 		}
 
@@ -140,13 +158,18 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// Focused table and selected row keys
 		if t, ok := m.selectedTorrent(); ok && m.table.Focused() {
 			switch {
-			case key.Matches(msg, m.keys.stopTorrent):
+			case key.Matches(msg, m.keys.stop):
 				return m, stopCmd(t)
-			case key.Matches(msg, m.keys.startTorrent):
+			case key.Matches(msg, m.keys.start):
 				return m, startCmd(t)
-			case key.Matches(msg, m.keys.removeTorrent):
+			case key.Matches(msg, m.keys.remove):
 				return m, removeCmd(m.ses, t)
-			case key.Matches(msg, m.keys.detailsTorrent):
+			case key.Matches(msg, m.keys.removeData):
+				m.pending = t
+				name := truncate(t.Name(), 30) + "..."
+				m.status = fmt.Sprintf("Delete %q and its files? [y/N]", name)
+				return m, nil
+			case key.Matches(msg, m.keys.details):
 				return m, tea.Batch(
 					tea.Printf("Let's go to %s!", m.table.SelectedRow()[0]),
 				)
@@ -235,6 +258,8 @@ func (m model) View() tea.View {
 	var msgColor color.Color
 
 	switch {
+	case m.pending != nil:
+		msg, msgColor = m.status, dangerColor
 	case m.status != "":
 		msg, msgColor = "[OK] "+m.status, infoColor
 	case m.err != nil:
@@ -296,4 +321,11 @@ func (m model) toggleFocus() (tea.Model, tea.Cmd) {
 	m.input.Blur()
 	m.keys.inputFocused = false
 	return m, nil
+}
+
+func truncate(s string, length int) string {
+	if length > len(s) {
+		return s
+	}
+	return strings.TrimSpace(s[:length])
 }

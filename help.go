@@ -6,38 +6,40 @@ import (
 )
 
 type keyMap struct {
-	tableKeyMap    table.KeyMap
-	addTorrent     key.Binding
-	detailsTorrent key.Binding
-	stopTorrent    key.Binding
-	startTorrent   key.Binding
-	removeTorrent  key.Binding
-	removeTorData  key.Binding
-	toggleFocus    key.Binding
-	help           key.Binding
-	quit           key.Binding
+	tableKeyMap table.KeyMap
+	add         key.Binding
+	details     key.Binding
+	stop        key.Binding
+	start       key.Binding
+	remove      key.Binding
+	removeData  key.Binding
+	approve     key.Binding
+	cancel      key.Binding
+	toggleFocus key.Binding
+	help        key.Binding
+	quit        key.Binding
 
 	inputFocused bool
 }
 
 func (k keyMap) ShortHelp() []key.Binding {
 	if k.inputFocused {
-		return []key.Binding{k.addTorrent, k.toggleFocus, k.quit}
+		return []key.Binding{k.add, k.toggleFocus, k.quit}
 	}
 	return append(k.tableKeyMap.ShortHelp(), k.toggleFocus, k.help, k.quit)
 }
 
 func (k keyMap) FullHelp() [][]key.Binding {
 	if k.inputFocused {
-		return [][]key.Binding{{k.addTorrent, k.toggleFocus, k.quit}}
+		return [][]key.Binding{{k.add, k.toggleFocus, k.quit}}
 	}
 	return append(
 		k.tableKeyMap.FullHelp(),
 		[]key.Binding{
-			k.detailsTorrent, k.stopTorrent, k.startTorrent, k.removeTorrent,
+			k.details, k.stop, k.start, k.remove,
 		},
 		[]key.Binding{
-			k.removeTorData, k.toggleFocus, k.help, k.quit,
+			k.removeData, k.toggleFocus, k.help, k.quit,
 		},
 	)
 }
@@ -45,29 +47,35 @@ func (k keyMap) FullHelp() [][]key.Binding {
 var keys = keyMap{
 	inputFocused: true,
 	tableKeyMap:  table.DefaultKeyMap(),
-	addTorrent: key.NewBinding(
+	add: key.NewBinding(
 		key.WithKeys("enter"),
 		key.WithHelp("enter", "add torrent"),
 	),
-	detailsTorrent: key.NewBinding(
+	details: key.NewBinding(
 		key.WithKeys("enter"),
 		key.WithHelp("enter", "torrent details"),
 	),
-	stopTorrent: key.NewBinding(
+	stop: key.NewBinding(
 		key.WithKeys("s"),
 		key.WithHelp("s", "stop torrent"),
 	),
-	startTorrent: key.NewBinding(
+	start: key.NewBinding(
 		key.WithKeys("S"),
 		key.WithHelp("S", "start torrent"),
 	),
-	removeTorrent: key.NewBinding(
+	remove: key.NewBinding(
 		key.WithKeys("r"),
 		key.WithHelp("r", "remove torrent"),
 	),
-	removeTorData: key.NewBinding(
+	removeData: key.NewBinding(
 		key.WithKeys("R"),
 		key.WithHelp("R", "remove torrent+data"),
+	),
+	approve: key.NewBinding(
+		key.WithKeys("y", "Y"),
+	),
+	cancel: key.NewBinding(
+		key.WithKeys("n", "N"),
 	),
 	toggleFocus: key.NewBinding(
 		key.WithKeys("tab"),
