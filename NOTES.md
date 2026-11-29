@@ -1,11 +1,13 @@
-https://github.com/charmbracelet/lipgloss
-https://github.com/charmbracelet/bubbletea/tree/main/examples
-https://github.com/cenkalti/rain
-https://github.com/anacrolix/torrent
-https://github.com/charmbracelet/bubbletea/blob/main/examples/help/main.go
-https://github.com/charmbracelet/bubbletea/blob/main/examples/progress-static/main.go
-https://github.com/charmbracelet/bubbletea/blob/main/examples/table/main.go
+### Sources
 
-- Do not mutate the *model in a goroutine (cmd), you risk data race.
-  Only do work in goroutine (cmd) and return the values as Msg.
-- Do not mutate the model in the View() method, it's a value-reciever method.
+- https://github.com/charmbracelet/lipgloss
+- bhttps://github.com/cenkalti/rain
+- https://github.com/anacrolix/torrent
+
+### Tips:
+
+- Do not mutate a reference to a *model in a goroutine (cmd), you risk data race.
+  Only do work in goroutine (cmd) and return the values as `tea.Msg`.
+
+- Do not mutate the model in the `View()` method, it's a value-reciever method.
+  Only mutate the model in the `Update()` method.
