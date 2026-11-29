@@ -46,8 +46,8 @@ checksum:
 
 changelog:
     sort: asc
-    use: github
-    format: "{{ .SHA }}: {{ .Message }} ({{ with .AuthorUsername }}@{{ . }}{{ else }}{{ .AuthorName }}{{ end }})"
+    abbrev: 7
+    format: "[{{ .SHA }}](https://github.com/vlatan/seedlo/commit/{{ .SHA }}) {{ .Message }}"
     filters:
         exclude:
             - "^docs:"
