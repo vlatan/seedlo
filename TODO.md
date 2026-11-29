@@ -1,2 +1,2 @@
-- Implement see torrent details.
+- Implement torrent details.
 - Write readme.
