@@ -108,6 +108,7 @@ func (c Config) Rain(logFile *os.File) (torrent.Config, error) {
 
 	rc := torrent.DefaultConfig // copy, never a zero Config
 	rc.DataDirIncludesTorrentID = false
+	rc.RPCEnabled = false
 	rc.CustomLogHandler = clog.NewFileHandler(logFile)
 	rc.DataDir = c.DownloadDir
 	rc.Database = c.DBFile
