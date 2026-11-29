@@ -75,7 +75,7 @@ func newModel(ses *torrent.Session, cleanup func()) model {
 	t.SetStyles(s)
 
 	ti := textinput.New()
-	ti.Placeholder = "magnet link or .torrent file path ..."
+	ti.Placeholder = "magnet link or .torrent filepath..."
 	ti.Focus()
 	ti.CharLimit = 8192
 
