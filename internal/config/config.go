@@ -22,14 +22,14 @@ type Config struct {
 	Debug           bool   `toml:"debug"`
 }
 
-func Default(home string) (Config, error) {
+func Default(home string) Config {
 	return Config{
 		filepath.Join(home, "Downloads"),
 		filepath.Join(home, ".local/share/seedlo/session.db"),
 		filepath.Join(home, ".local/state/seedlo/seedlo.log"),
 		"750",
 		false,
-	}, nil
+	}
 }
 
 // expandHome replaces the "~" symbol with full home path
@@ -47,17 +47,15 @@ func Load(path string) (Config, error) {
 		return Config{}, fmt.Errorf("cannot determine home dir: %w", err)
 	}
 
-	cfg, err := Default(home)
-	if err != nil {
-		return Config{}, err
-	}
-	def := cfg
+	def := Default(home)
+	cfg := def
 
 	// Decode a toml config file
 	if _, err := toml.DecodeFile(path, &cfg); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return cfg, err
 	}
 
+	// In case the toml config fine contains empty strings as values
 	if cfg.DownloadDir == "" {
 		cfg.DownloadDir = def.DownloadDir
 	}
@@ -72,19 +70,19 @@ func Load(path string) (Config, error) {
 	}
 
 	// env vars take precedence
-	if v := os.Getenv("MYAPP_DOWNLOAD_DIR"); v != "" {
+	if v := os.Getenv("SEEDLO_DOWNLOAD_DIR"); v != "" {
 		cfg.DownloadDir = v
 	}
-	if v := os.Getenv("MYAPP_DB_FILE"); v != "" {
+	if v := os.Getenv("SEEDLO_DB_FILE"); v != "" {
 		cfg.DBFile = v
 	}
-	if v := os.Getenv("MYAPP_LOG_FILE"); v != "" {
+	if v := os.Getenv("SEEDLO_LOG_FILE"); v != "" {
 		cfg.LogFile = v
 	}
-	if v := os.Getenv("MYAPP_FILE_PERMISSIONS"); v != "" {
+	if v := os.Getenv("SEEDLO_FILE_PERMISSIONS"); v != "" {
 		cfg.FilePermissions = v
 	}
-	if v := os.Getenv("MYAPP_DEBUG"); v != "" {
+	if v := os.Getenv("SEEDLO_DEBUG"); v != "" {
 		b, err := strconv.ParseBool(v)
 		if err != nil {
 			return cfg, fmt.Errorf("MYAPP_DEBUG: %w", err)
