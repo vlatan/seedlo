@@ -159,10 +159,6 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				name := truncate(t.Name(), 30) + "..."
 				m.status = fmt.Sprintf("Delete %q and its files? [y/N]", name)
 				return m, nil
-			case key.Matches(msg, m.keys.details):
-				return m, tea.Batch(
-					tea.Printf("Let's go to %s!", m.table.SelectedRow()[0]),
-				)
 			}
 		}
 
