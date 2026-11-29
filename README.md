@@ -45,7 +45,7 @@ seedlo
 Configuration
 -------------
 
-**Seedlo** works with a default config out of the box, but you can alter this with a config file placed in your config directory. For example, on Linux: `$HOME/.config/seedlo/config.toml`. Alternatively you can provide your own config file path as an argument `seedlo --config /path/to/config.toml`, or provide environment variables prefixed with `SEEDLO_` which take precedence.
+**Seedlo** works with a default config out of the box, but you can alter this with a config file placed in your config directory. For example, on Linux: `$HOME/.config/seedlo/config.toml`.
 
 ```toml
 download_dir = "~/Downloads"
@@ -54,3 +54,11 @@ log_file = "~/.local/state/seedlo/seedlo.log"
 file_permissions = "750"
 debug = false
 ```
+
+Alternatively you can provide your own config filepath as an argument:
+
+```sh
+seedlo --config /path/to/config.toml
+```
+
+Or you can provide environment variables prefixed with `SEEDLO_` which take precedence.
