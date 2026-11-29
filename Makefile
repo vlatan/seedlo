@@ -1,7 +1,7 @@
 
 .PHONY: build
 build:
-	@go build -o ./bin/seedlo .
+	@go build -o ./bin/seedlo ./cmd/app
 
 .PHONY: run 
 run: build
