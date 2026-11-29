@@ -1,3 +1,2 @@
 - Implement see torrent details.
-- Restructure the repo in cmd, internal, etc.
 - Write readme.
