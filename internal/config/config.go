@@ -85,7 +85,7 @@ func Load(path string) (Config, error) {
 	if v := os.Getenv("SEEDLO_DEBUG"); v != "" {
 		b, err := strconv.ParseBool(v)
 		if err != nil {
-			return cfg, fmt.Errorf("MYAPP_DEBUG: %w", err)
+			return cfg, fmt.Errorf("SEEDLO_DEBUG: %w", err)
 		}
 		cfg.Debug = b
 	}
