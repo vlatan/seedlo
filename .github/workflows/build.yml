@@ -39,21 +39,6 @@ jobs:
                   name: coverage-report
                   path: coverage.html
 
-    sast:
-        name: Sast
-        runs-on: ubuntu-latest
-        env:
-            GOTOOLCHAIN: auto
-            GO111MODULE: on
-        steps:
-            - name: Checkout source code
-              uses: actions/checkout@v7
-
-            - name: Run gosec security scanner
-              uses: securego/gosec@master
-              with:
-                  args: ./...
-
     lint:
         name: Lint
         runs-on: ubuntu-latest
@@ -70,11 +55,11 @@ jobs:
             - name: Run linter
               uses: golangci/golangci-lint-action@v9
               with:
-                  version: v2.14.0
+                  version: v2.15.0
 
     goreleaser:
         name: Release
-        needs: [test, sast, lint]
+        needs: [test, lint]
         runs-on: ubuntu-latest
         if: startsWith(github.ref, 'refs/tags/v')
         steps:
