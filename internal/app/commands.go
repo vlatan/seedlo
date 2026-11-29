@@ -109,6 +109,7 @@ func addURI(ses *torrent.Session, uri string) (*torrent.Torrent, bool, error) {
 			return nil, false, err
 		}
 	default:
+		// #nosec G304 -- absolute path entered by the local user; no privilege boundary
 		file, err := os.Open(uri)
 		if err != nil {
 			return nil, false, err
