@@ -77,7 +77,7 @@ func newModel(ses *torrent.Session, cleanup func()) model {
 	ti := textinput.New()
 	ti.Placeholder = "magnet link or .torrent file path ..."
 	ti.Focus()
-	ti.CharLimit = 1024
+	ti.CharLimit = 8192
 
 	sp := spinner.New()
 	sp.Spinner = spinner.Ellipsis
