@@ -9,7 +9,7 @@ on:
     pull_request:
 
 permissions:
-    contents: read
+    contents: write
 
 jobs:
     test:
@@ -89,9 +89,9 @@ jobs:
               with:
                   go-version-file: "go.mod"
 
-            - name: Release version
+            - name: Run GoReleaser
             - uses: goreleaser/goreleaser-action@v7
               with:
                   args: release --clean
               env:
-                  GITHUB_TOKEN: ${{ secrets.GORELEASER_GITHUB_TOKEN }}
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
