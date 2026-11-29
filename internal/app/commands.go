@@ -105,17 +105,19 @@ func addURI(ses *torrent.Session, uri string) (*torrent.Torrent, bool, error) {
 	switch {
 	case strings.HasPrefix(strings.ToLower(uri), "magnet:?"):
 		tor, err = ses.AddURI(uri, cfg)
-		if err != nil {
-			return nil, false, err
-		}
 	default:
-		// #nosec G304 -- absolute path entered by the local user; no privilege boundary
-		file, err := os.Open(uri)
+		var file *os.File
+		// #nosec G304 -- path entered by the local user; no privilege boundary
+		file, err = os.Open(uri)
 		if err != nil {
 			return nil, false, err
 		}
 		defer file.Close()
 		tor, err = ses.AddTorrent(file, cfg)
+	}
+
+	if err != nil {
+		return nil, false, err
 	}
 
 	for _, other := range ses.ListTorrents() {
