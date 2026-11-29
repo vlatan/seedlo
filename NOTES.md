@@ -1,8 +1,7 @@
 ### Sources
 
 - https://github.com/charmbracelet/lipgloss
-- bhttps://github.com/cenkalti/rain
-- https://github.com/anacrolix/torrent
+- https://github.com/cenkalti/rain
 
 ### Tips:
 
