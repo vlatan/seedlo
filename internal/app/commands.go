@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"fmt"
 	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"time"
@@ -103,18 +102,18 @@ func addURI(ses *torrent.Session, uri string) (*torrent.Torrent, bool, error) {
 	cfg := &torrent.AddTorrentOptions{Stopped: true}
 
 	switch {
-	case strings.EqualFold(filepath.Ext(uri), ".torrent"):
+	case strings.HasPrefix(strings.ToLower(uri), "magnet:?"):
+		tor, err = ses.AddURI(uri, cfg)
+		if err != nil {
+			return nil, false, err
+		}
+	default:
 		file, err := os.Open(uri)
 		if err != nil {
 			return nil, false, err
 		}
 		defer file.Close()
 		tor, err = ses.AddTorrent(file, cfg)
-	default:
-		tor, err = ses.AddURI(uri, cfg)
-		if err != nil {
-			return nil, false, err
-		}
 	}
 
 	for _, other := range ses.ListTorrents() {
