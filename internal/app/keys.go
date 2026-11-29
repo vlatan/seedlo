@@ -1,0 +1,92 @@
+package app
+
+import (
+	"charm.land/bubbles/v2/key"
+	"charm.land/bubbles/v2/table"
+)
+
+type keyMap struct {
+	tableKeyMap table.KeyMap
+	add         key.Binding
+	details     key.Binding
+	stop        key.Binding
+	start       key.Binding
+	remove      key.Binding
+	removeData  key.Binding
+	approve     key.Binding
+	cancel      key.Binding
+	toggleFocus key.Binding
+	help        key.Binding
+	quit        key.Binding
+
+	inputFocused bool
+}
+
+func (k keyMap) ShortHelp() []key.Binding {
+	if k.inputFocused {
+		return []key.Binding{k.add, k.toggleFocus, k.quit}
+	}
+	return append(k.tableKeyMap.ShortHelp(), k.toggleFocus, k.help, k.quit)
+}
+
+func (k keyMap) FullHelp() [][]key.Binding {
+	if k.inputFocused {
+		return [][]key.Binding{{k.add, k.toggleFocus, k.quit}}
+	}
+	return append(
+		k.tableKeyMap.FullHelp(),
+		[]key.Binding{
+			k.details, k.stop, k.start, k.remove,
+		},
+		[]key.Binding{
+			k.removeData, k.toggleFocus, k.help, k.quit,
+		},
+	)
+}
+
+var keys = keyMap{
+	inputFocused: true,
+	tableKeyMap:  table.DefaultKeyMap(),
+	add: key.NewBinding(
+		key.WithKeys("enter"),
+		key.WithHelp("enter", "add torrent"),
+	),
+	details: key.NewBinding(
+		key.WithKeys("enter"),
+		key.WithHelp("enter", "torrent details"),
+	),
+	stop: key.NewBinding(
+		key.WithKeys("s"),
+		key.WithHelp("s", "stop torrent"),
+	),
+	start: key.NewBinding(
+		key.WithKeys("S"),
+		key.WithHelp("S", "start torrent"),
+	),
+	remove: key.NewBinding(
+		key.WithKeys("r"),
+		key.WithHelp("r", "remove torrent"),
+	),
+	removeData: key.NewBinding(
+		key.WithKeys("R"),
+		key.WithHelp("R", "remove torrent+data"),
+	),
+	approve: key.NewBinding(
+		key.WithKeys("y", "Y"),
+	),
+	cancel: key.NewBinding(
+		key.WithKeys("n", "N"),
+	),
+	toggleFocus: key.NewBinding(
+		key.WithKeys("tab"),
+		key.WithHelp("tab", "toggle focus"),
+	),
+	help: key.NewBinding(
+		key.WithKeys("ctrl+h"),
+		key.WithHelp("ctrl+h", "toggle help"),
+	),
+	quit: key.NewBinding(
+		key.WithKeys("ctrl+c"),
+		key.WithHelp("ctrl+c", "quit"),
+	),
+}

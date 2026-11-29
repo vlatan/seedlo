@@ -1,0 +1,119 @@
+package config
+
+import (
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+
+	"github.com/BurntSushi/toml"
+	clog "github.com/cenkalti/log"
+	"github.com/cenkalti/rain/v2/torrent"
+)
+
+type Config struct {
+	DownloadDir     string `toml:"download_dir"`
+	DBFile          string `toml:"db_file"`
+	LogFile         string `toml:"log_file"`
+	FilePermissions string `toml:"file_permissions"`
+	Debug           bool   `toml:"debug"`
+}
+
+func Default(home string) (Config, error) {
+	return Config{
+		filepath.Join(home, "Downloads"),
+		filepath.Join(home, ".local/share/seedlo/session.db"),
+		filepath.Join(home, ".local/state/seedlo/seedlo.log"),
+		"750",
+		false,
+	}, nil
+}
+
+// expandHome replaces the "~" symbol with full home path
+func expandHome(p, home string) string {
+	if p == "~" || strings.HasPrefix(p, "~/") {
+		return filepath.Join(home, p[1:])
+	}
+	return p
+}
+
+func Load(path string) (Config, error) {
+
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return Config{}, fmt.Errorf("cannot determine home dir: %w", err)
+	}
+
+	cfg, err := Default(home)
+	if err != nil {
+		return Config{}, err
+	}
+	def := cfg
+
+	// Decode a toml config file
+	if _, err := toml.DecodeFile(path, &cfg); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return cfg, err
+	}
+
+	if cfg.DownloadDir == "" {
+		cfg.DownloadDir = def.DownloadDir
+	}
+	if cfg.DBFile == "" {
+		cfg.DBFile = def.DBFile
+	}
+	if cfg.LogFile == "" {
+		cfg.LogFile = def.LogFile
+	}
+	if cfg.FilePermissions == "" {
+		cfg.FilePermissions = def.FilePermissions
+	}
+
+	// env vars take precedence
+	if v := os.Getenv("MYAPP_DOWNLOAD_DIR"); v != "" {
+		cfg.DownloadDir = v
+	}
+	if v := os.Getenv("MYAPP_DB_FILE"); v != "" {
+		cfg.DBFile = v
+	}
+	if v := os.Getenv("MYAPP_LOG_FILE"); v != "" {
+		cfg.LogFile = v
+	}
+	if v := os.Getenv("MYAPP_FILE_PERMISSIONS"); v != "" {
+		cfg.FilePermissions = v
+	}
+	if v := os.Getenv("MYAPP_DEBUG"); v != "" {
+		b, err := strconv.ParseBool(v)
+		if err != nil {
+			return cfg, fmt.Errorf("MYAPP_DEBUG: %w", err)
+		}
+		cfg.Debug = b
+	}
+
+	cfg.DownloadDir = expandHome(cfg.DownloadDir, home)
+	cfg.DBFile = expandHome(cfg.DBFile, home)
+	cfg.LogFile = expandHome(cfg.LogFile, home)
+
+	return cfg, nil
+}
+
+func (c Config) Rain(logFile *os.File) (torrent.Config, error) {
+
+	perm, err := strconv.ParseUint(c.FilePermissions, 8, 32)
+	if err != nil {
+		return torrent.Config{}, fmt.Errorf(
+			"file_permissions %q: must be octal like 750", c.FilePermissions,
+		)
+	}
+
+	rc := torrent.DefaultConfig // copy, never a zero Config
+	rc.DataDirIncludesTorrentID = false
+	rc.CustomLogHandler = clog.NewFileHandler(logFile)
+	rc.DataDir = c.DownloadDir
+	rc.Database = c.DBFile
+	rc.FilePermissions = fs.FileMode(perm)
+	rc.Debug = c.Debug
+	return rc, nil
+}
