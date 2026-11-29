@@ -1,0 +1,12 @@
+version: "2"
+linters:
+    enable:
+        - modernize
+    exclusions:
+        presets:
+            - std-error-handling
+        rules:
+            - linters:
+                  - errcheck
+                  - goconst
+              path: _test\.go
