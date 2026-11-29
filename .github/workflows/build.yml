@@ -40,7 +40,7 @@ jobs:
                   path: coverage.html
 
     sast:
-        name: Security Scan
+        name: Sast
         runs-on: ubuntu-latest
         env:
             GOTOOLCHAIN: auto
