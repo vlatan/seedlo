@@ -3,6 +3,7 @@ package app
 import (
 	"cmp"
 	"fmt"
+	"log/slog"
 	"os"
 	"slices"
 	"strings"
@@ -118,12 +119,23 @@ func addURI(ses *torrent.Session, uri string) (*torrent.Torrent, bool, error) {
 
 	for _, other := range ses.ListTorrents() {
 		if other.ID() != tor.ID() && other.InfoHash() == tor.InfoHash() {
-			_ = ses.RemoveTorrent(tor.ID(), false)
+			if err := ses.RemoveTorrent(tor.ID(), false); err != nil {
+				slog.Error(
+					"failed to remove duplicate torrent",
+					"error", err,
+				)
+			}
 			return other, true, nil
 		}
 	}
 
-	tor.Start()
+	if err := tor.Start(); err != nil {
+		slog.Error(
+			"failed to start torrent",
+			"error", err,
+		)
+	}
+
 	return tor, false, nil
 }
 

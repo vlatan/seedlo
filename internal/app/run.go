@@ -3,12 +3,12 @@ package app
 import (
 	"flag"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"sync"
 
 	tea "charm.land/bubbletea/v2"
-	clog "github.com/cenkalti/log"
 	"github.com/cenkalti/rain/v2/torrent"
 	"github.com/vlatan/seedlo/internal/config"
 )
@@ -60,7 +60,10 @@ func Run() error {
 	cleanup := func() {
 		once.Do(func() {
 			if err := ses.Close(); err != nil {
-				clog.Error("cleanup error:", err)
+				slog.Error(
+					"failed to perform terdown",
+					"error", err,
+				)
 			}
 		})
 	}
