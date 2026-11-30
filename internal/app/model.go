@@ -127,7 +127,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		case key.Matches(msg, m.keys.toggleFocus):
 			m.help.ShowAll = false
-			return m.toggleFocus()
+			cmd = m.toggleFocus()
+			return m, cmd
 		case key.Matches(msg, m.keys.quit):
 			if m.quitting {
 				return m, nil
@@ -291,18 +292,16 @@ func (m model) selected() (*torrent.Torrent, bool) {
 	return m.torrents[i], true
 }
 
-func (m model) toggleFocus() (tea.Model, tea.Cmd) {
-
+func (m *model) toggleFocus() tea.Cmd {
 	if m.table.Focused() {
 		m.table.Blur()
 		m.keys.inputFocused = true
-		return m, m.input.Focus()
+		return m.input.Focus()
 	}
-
 	m.table.Focus()
 	m.input.Blur()
 	m.keys.inputFocused = false
-	return m, nil
+	return nil
 }
 
 func truncate(s string, length int) string {
