@@ -163,13 +163,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	// Set widths/heights for the elements
 	case tea.WindowSizeMsg:
-		m.width, m.height = msg.Width, msg.Height
-		tableHeight := min(maxTableHeight, m.height-6)
-		m.table.SetHeight(tableHeight)
-		tableWidth := min(maxTableWidth, m.width-6)
-		m.resizeTable(tableWidth)
-		m.help.SetWidth(tableWidth)
-		m.input.SetWidth(max(tableWidth-6, 1))
+		m.resizeElems(msg.Width, msg.Height)
 	case tickMsg:
 		if m.quitting {
 			return m, nil
@@ -320,4 +314,14 @@ func (m *model) flashStatus(s string, d time.Duration) tea.Cmd {
 	return tea.Tick(d, func(time.Time) tea.Msg {
 		return clearStatusMsg{id: m.statusID}
 	})
+}
+
+func (m *model) resizeElems(w, h int) {
+	m.width, m.height = w, h
+	tableHeight := min(maxTableHeight, m.height-6)
+	m.table.SetHeight(tableHeight)
+	tableWidth := min(maxTableWidth, m.width-6)
+	m.resizeTable(tableWidth)
+	m.help.SetWidth(tableWidth)
+	m.input.SetWidth(max(tableWidth-6, 1)) // account for cell padding
 }
