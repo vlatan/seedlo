@@ -2,13 +2,9 @@ package app
 
 import (
 	"strings"
-	"time"
 
-	tea "charm.land/bubbletea/v2"
 	"github.com/cenkalti/rain/v2/torrent"
 )
-
-type clearStatusMsg struct{ id int }
 
 func (m *model) resizeTable(total int) {
 	const cellPad = 2                           // cells padding (0, 1)
@@ -33,32 +29,11 @@ func (m model) selected() (*torrent.Torrent, bool) {
 	return m.torrents[i], true
 }
 
-func (m *model) toggleFocus() tea.Cmd {
-	if m.table.Focused() {
-		m.table.Blur()
-		m.keys.inputFocused = true
-		return m.input.Focus()
-	}
-	m.table.Focus()
-	m.input.Blur()
-	m.keys.inputFocused = false
-	return nil
-}
-
 func truncate(s string, length int) string {
 	if length > len(s) {
 		return s
 	}
 	return strings.TrimSpace(s[:length])
-}
-
-// setStatus shows a message and schedules its own clear.
-func (m *model) flashStatus(s string, d time.Duration) tea.Cmd {
-	m.statusID++
-	m.status = s
-	return tea.Tick(d, func(time.Time) tea.Msg {
-		return clearStatusMsg{id: m.statusID}
-	})
 }
 
 func (m *model) resizeElems(w, h int) {

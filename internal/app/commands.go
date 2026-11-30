@@ -17,6 +17,7 @@ import (
 
 type exitMsg struct{}
 type tickMsg time.Time
+type clearStatusMsg struct{ id int }
 
 type errMsg struct{ err error }
 
@@ -187,4 +188,26 @@ func makeRow(tor *torrent.Torrent) []string {
 		fmt.Sprintf("%s/s", upload),
 		eta,
 	}
+}
+
+// toggleFocus changes the focus from input to table and vice versa.
+func (m *model) toggleFocus() tea.Cmd {
+	if m.table.Focused() {
+		m.table.Blur()
+		m.keys.inputFocused = true
+		return m.input.Focus()
+	}
+	m.table.Focus()
+	m.input.Blur()
+	m.keys.inputFocused = false
+	return nil
+}
+
+// flashStatus shows a message and schedules its own clear.
+func (m *model) flashStatus(s string, d time.Duration) tea.Cmd {
+	m.statusID++
+	m.status = s
+	return tea.Tick(d, func(time.Time) tea.Msg {
+		return clearStatusMsg{id: m.statusID}
+	})
 }
