@@ -19,7 +19,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.pending != nil {
 			switch {
 			case key.Matches(msg, m.keys.approve):
-				cmd = m.removeDataCmd()
+				cmd = m.removeData()
 				m.pending = nil
 				m.status = ""
 				return m, cmd
@@ -45,23 +45,23 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, nil
 			}
 			m.quitting = true
-			return m, tea.Batch(m.spinner.Tick, m.exitCmd)
+			return m, tea.Batch(m.spinner.Tick, m.exit)
 		}
 
 		// Focused input keys
 		if m.input.Focused() && key.Matches(msg, m.keys.add) {
-			return m, m.addCmd
+			return m, m.add
 		}
 
 		// Focused table and selected row
 		if tor, ok := m.selected(); ok && m.table.Focused() {
 			switch {
 			case key.Matches(msg, m.keys.stop):
-				return m, stopCmd(tor)
+				return m, stop(tor)
 			case key.Matches(msg, m.keys.start):
-				return m, startCmd(tor)
+				return m, start(tor)
 			case key.Matches(msg, m.keys.remove):
-				return m, m.removeCmd(tor)
+				return m, m.remove(tor)
 			case key.Matches(msg, m.keys.removeData):
 				m.pending = tor // save pointer to pending torrent
 				m.statusID++    // orphan any previous status
@@ -78,14 +78,14 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.quitting {
 			return m, nil
 		}
-		return m, m.updateTorrentsCmd()
+		return m, m.updateStats()
 	case spinner.TickMsg:
 		m.spinner, cmd = m.spinner.Update(msg)
 		return m, cmd
 	case updateTorrentsMsg:
 		m.torrents = msg.torrents
 		m.table.SetRows(msg.rows)
-		return m, tickCmd() // arm a tick after each rows update
+		return m, tick() // arm a tick after each rows update
 	case statusMsg:
 		m.err = nil
 		if msg.resetInput {

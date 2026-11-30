@@ -35,56 +35,20 @@ type updateTorrentsMsg struct {
 	rows     []table.Row        // rows[i] belongs to torrents[i]
 }
 
-func (m model) exitCmd() tea.Msg {
+func (m model) exit() tea.Msg {
 	if m.cleanup != nil {
 		m.cleanup()
 	}
 	return exitMsg{}
 }
 
-func tickCmd() tea.Cmd {
+func tick() tea.Cmd {
 	return tea.Tick(time.Second, func(t time.Time) tea.Msg {
 		return tickMsg(t)
 	})
 }
 
-func stopCmd(tor *torrent.Torrent) tea.Cmd {
-	return func() tea.Msg {
-		if err := tor.Stop(); err != nil {
-			return errMsg{err}
-		}
-		return statusMsg{status: "Stopped: " + tor.Name()}
-	}
-}
-
-func startCmd(tor *torrent.Torrent) tea.Cmd {
-	return func() tea.Msg {
-		if err := tor.Start(); err != nil {
-			return errMsg{err}
-		}
-		return statusMsg{status: "Started: " + tor.Name()}
-	}
-}
-
-func (m model) removeCmd(tor *torrent.Torrent) tea.Cmd {
-	return func() tea.Msg {
-		if err := m.ses.RemoveTorrent(tor.ID(), true); err != nil {
-			return errMsg{err}
-		}
-		return statusMsg{status: "Removed: " + tor.Name()}
-	}
-}
-
-func (m model) removeDataCmd() tea.Cmd {
-	return func() tea.Msg {
-		if err := m.ses.RemoveTorrent(m.pending.ID(), false); err != nil {
-			return errMsg{err}
-		}
-		return statusMsg{status: "Removed data: " + m.pending.Name()}
-	}
-}
-
-func (m model) addCmd() tea.Msg {
+func (m model) add() tea.Msg {
 	tor, duplicate, err := addURI(m.ses, m.input.Value())
 	if err != nil {
 		return errMsg{err}
@@ -143,7 +107,43 @@ func addURI(ses *torrent.Session, uri string) (*torrent.Torrent, bool, error) {
 	return tor, false, nil
 }
 
-func (m model) updateTorrentsCmd() tea.Cmd {
+func stop(tor *torrent.Torrent) tea.Cmd {
+	return func() tea.Msg {
+		if err := tor.Stop(); err != nil {
+			return errMsg{err}
+		}
+		return statusMsg{status: "Stopped: " + tor.Name()}
+	}
+}
+
+func start(tor *torrent.Torrent) tea.Cmd {
+	return func() tea.Msg {
+		if err := tor.Start(); err != nil {
+			return errMsg{err}
+		}
+		return statusMsg{status: "Started: " + tor.Name()}
+	}
+}
+
+func (m model) remove(tor *torrent.Torrent) tea.Cmd {
+	return func() tea.Msg {
+		if err := m.ses.RemoveTorrent(tor.ID(), true); err != nil {
+			return errMsg{err}
+		}
+		return statusMsg{status: "Removed: " + tor.Name()}
+	}
+}
+
+func (m model) removeData() tea.Cmd {
+	return func() tea.Msg {
+		if err := m.ses.RemoveTorrent(m.pending.ID(), false); err != nil {
+			return errMsg{err}
+		}
+		return statusMsg{status: "Removed data: " + m.pending.Name()}
+	}
+}
+
+func (m model) updateStats() tea.Cmd {
 	return func() tea.Msg {
 		torrents := m.ses.ListTorrents()
 		slices.SortFunc(torrents, func(a, b *torrent.Torrent) int {

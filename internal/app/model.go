@@ -76,5 +76,5 @@ func newModel(ses *torrent.Session, cleanup func()) model {
 }
 
 func (m model) Init() tea.Cmd {
-	return tea.Batch(textinput.Blink, m.updateTorrentsCmd())
+	return tea.Batch(textinput.Blink, m.updateStats())
 }
