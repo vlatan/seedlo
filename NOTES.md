@@ -8,7 +8,7 @@
 
 ### Tips:
 
-- Do not mutate a reference to a *model in a goroutine (cmd), you risk data race.  
+- Do not mutate a reference to a *model in a goroutine (cmd). You risk data race.  
   Only do work in goroutine (cmd) and return the values as `tea.Msg`.
 
 - Do not mutate the model in the `View()`, it's a value-reciever method.  
