@@ -122,6 +122,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		// Global keys
 		switch {
+		case key.Matches(msg, m.keys.help):
+			m.help.ShowAll = !m.help.ShowAll
+			return m, nil
 		case key.Matches(msg, m.keys.toggleFocus):
 			m.help.ShowAll = false
 			return m.toggleFocus()
@@ -136,13 +139,6 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// Focused input keys
 		if m.input.Focused() && key.Matches(msg, m.keys.add) {
 			return m, m.addCmd
-		}
-
-		// Full help on focused table
-		if m.table.Focused() {
-			if key.Matches(msg, m.keys.help) {
-				m.help.ShowAll = !m.help.ShowAll
-			}
 		}
 
 		// Focused table and selected row

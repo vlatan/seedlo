@@ -8,6 +8,8 @@ import (
 type keyMap struct {
 	tableKeyMap table.KeyMap
 	add         key.Binding
+	clearBefore key.Binding
+	clearAfter  key.Binding
 	details     key.Binding
 	stop        key.Binding
 	start       key.Binding
@@ -24,14 +26,18 @@ type keyMap struct {
 
 func (k keyMap) ShortHelp() []key.Binding {
 	if k.inputFocused {
-		return []key.Binding{k.add, k.toggleFocus, k.quit}
+		return []key.Binding{k.add, k.toggleFocus, k.help, k.quit}
 	}
 	return append(k.tableKeyMap.ShortHelp(), k.toggleFocus, k.help, k.quit)
 }
 
 func (k keyMap) FullHelp() [][]key.Binding {
 	if k.inputFocused {
-		return [][]key.Binding{{k.add, k.toggleFocus, k.quit}}
+		return [][]key.Binding{
+			{k.add, k.clearBefore},
+			{k.clearAfter, k.toggleFocus},
+			{k.help, k.quit},
+		}
 	}
 	return append(
 		k.tableKeyMap.FullHelp(),
@@ -50,6 +56,14 @@ var keys = keyMap{
 	add: key.NewBinding(
 		key.WithKeys("enter"),
 		key.WithHelp("enter", "add torrent"),
+	),
+	clearBefore: key.NewBinding(
+		key.WithKeys("ctrl+u"),
+		key.WithHelp("ctrl+u", "delete before cursor"),
+	),
+	clearAfter: key.NewBinding(
+		key.WithKeys("ctrl+k"),
+		key.WithHelp("ctrl+k", "delete after cursor"),
 	),
 	details: key.NewBinding(
 		key.WithKeys("enter"),
@@ -82,8 +96,8 @@ var keys = keyMap{
 		key.WithHelp("tab", "toggle focus"),
 	),
 	help: key.NewBinding(
-		key.WithKeys("ctrl+h"),
-		key.WithHelp("ctrl+h", "toggle help"),
+		key.WithKeys("alt+h", "f1"),
+		key.WithHelp("alt+h/f1", "toggle help"),
 	),
 	quit: key.NewBinding(
 		key.WithKeys("ctrl+c"),

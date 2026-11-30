@@ -40,7 +40,7 @@ seedlo
 
 - Move the focus with `tab` between the input and the table.
 - Read the help menus on the input and the table and use the key bindings provided.
-- While focused on the table you can expand the help menu to see all the options.
+- You can expand the help menus to see all available options.
 
 Configuration
 -------------
