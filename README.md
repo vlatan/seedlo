@@ -21,7 +21,7 @@ Installation
 
 ### Binaries
 
-Download the latest binary from the release page.
+Download the latest binary from the [releases page](https://github.com/vlatan/seedlo/releases).
 
 ### From Source
 
