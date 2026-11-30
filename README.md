@@ -26,7 +26,7 @@ Download the latest binary from the release page.
 ### From Source
 
 ```sh
-go install github.com/vlatan/seedlo@latest
+go install github.com/vlatan/seedlo/cmd/seedlo@latest
 ```
 
 Quick Start
