@@ -187,7 +187,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if msg.resetInput {
 			m.input.Reset()
 		}
-		cmd = m.setStatus(msg.status, 5*time.Second)
+		cmd = m.flashStatus(msg.status, 5*time.Second)
 		return m, cmd
 	case clearStatusMsg:
 		if msg.id == m.statusID {
@@ -314,7 +314,7 @@ func truncate(s string, length int) string {
 }
 
 // setStatus shows a message and schedules its own clear.
-func (m *model) setStatus(s string, d time.Duration) tea.Cmd {
+func (m *model) flashStatus(s string, d time.Duration) tea.Cmd {
 	m.statusID++
 	m.status = s
 	return tea.Tick(d, func(time.Time) tea.Msg {
