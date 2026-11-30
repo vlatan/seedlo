@@ -96,8 +96,8 @@ var keys = keyMap{
 		key.WithHelp("tab", "toggle focus"),
 	),
 	help: key.NewBinding(
-		key.WithKeys("alt+h", "f1"),
-		key.WithHelp("alt+h/f1", "toggle help"),
+		key.WithKeys("f1"),
+		key.WithHelp("F1", "toggle help"),
 	),
 	quit: key.NewBinding(
 		key.WithKeys("ctrl+c"),
