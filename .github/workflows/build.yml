@@ -23,6 +23,7 @@ jobs:
               uses: actions/setup-go@v7
               with:
                   go-version-file: "go.mod"
+                  cache: true
 
             - name: Run tests
               run: go test -race -coverprofile=coverage.out ./...
@@ -50,7 +51,7 @@ jobs:
               uses: actions/setup-go@v7
               with:
                   go-version-file: "go.mod"
-                  cache: false
+                  cache: true
 
             - name: Run linter
               uses: golangci/golangci-lint-action@v9
@@ -75,6 +76,7 @@ jobs:
               uses: actions/setup-go@v7
               with:
                   go-version-file: "go.mod"
+                  cache: false
 
             - name: Run GoReleaser
               uses: goreleaser/goreleaser-action@v7
