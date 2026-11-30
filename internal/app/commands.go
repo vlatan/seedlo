@@ -65,21 +65,21 @@ func startCmd(tor *torrent.Torrent) tea.Cmd {
 	}
 }
 
-func removeCmd(ses *torrent.Session, tor *torrent.Torrent) tea.Cmd {
+func (m model) removeCmd(tor *torrent.Torrent) tea.Cmd {
 	return func() tea.Msg {
-		if err := ses.RemoveTorrent(tor.ID(), true); err != nil {
+		if err := m.ses.RemoveTorrent(tor.ID(), true); err != nil {
 			return errMsg{err}
 		}
 		return statusMsg{status: "Removed: " + tor.Name()}
 	}
 }
 
-func removeDataCmd(ses *torrent.Session, tor *torrent.Torrent) tea.Cmd {
+func (m model) removeDataCmd() tea.Cmd {
 	return func() tea.Msg {
-		if err := ses.RemoveTorrent(tor.ID(), false); err != nil {
+		if err := m.ses.RemoveTorrent(m.pending.ID(), false); err != nil {
 			return errMsg{err}
 		}
-		return statusMsg{status: "Removed data: " + tor.Name()}
+		return statusMsg{status: "Removed data: " + m.pending.Name()}
 	}
 }
 
@@ -142,9 +142,9 @@ func addURI(ses *torrent.Session, uri string) (*torrent.Torrent, bool, error) {
 	return tor, false, nil
 }
 
-func updateTorrentsCmd(ses *torrent.Session) tea.Cmd {
+func (m model) updateTorrentsCmd() tea.Cmd {
 	return func() tea.Msg {
-		torrents := ses.ListTorrents()
+		torrents := m.ses.ListTorrents()
 		slices.SortFunc(torrents, func(a, b *torrent.Torrent) int {
 			return cmp.Or(
 				a.AddedAt().Compare(b.AddedAt()),

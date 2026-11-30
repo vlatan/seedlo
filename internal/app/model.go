@@ -96,7 +96,7 @@ func newModel(ses *torrent.Session, cleanup func()) model {
 }
 
 func (m model) Init() tea.Cmd {
-	return tea.Batch(textinput.Blink, updateTorrentsCmd(m.ses))
+	return tea.Batch(textinput.Blink, m.updateTorrentsCmd())
 }
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -109,7 +109,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.pending != nil {
 			switch {
 			case key.Matches(msg, m.keys.approve):
-				cmd = removeDataCmd(m.ses, m.pending)
+				cmd = m.removeDataCmd()
 				m.pending = nil
 				m.status = ""
 				return m, cmd
@@ -151,7 +151,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			case key.Matches(msg, m.keys.start):
 				return m, startCmd(tor)
 			case key.Matches(msg, m.keys.remove):
-				return m, removeCmd(m.ses, tor)
+				return m, m.removeCmd(tor)
 			case key.Matches(msg, m.keys.removeData):
 				m.pending = tor // save pointer to pending torrent
 				m.statusID++    // orphan any previous status
@@ -174,7 +174,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.quitting {
 			return m, nil
 		}
-		return m, updateTorrentsCmd(m.ses)
+		return m, m.updateTorrentsCmd()
 	case spinner.TickMsg:
 		m.spinner, cmd = m.spinner.Update(msg)
 		return m, cmd
