@@ -28,7 +28,7 @@ var (
 			BorderStyle(lipgloss.RoundedBorder())
 )
 
-type clearStatusMsg struct{}
+type clearStatusMsg struct{ id int }
 
 type model struct {
 	ses           *torrent.Session
@@ -39,6 +39,7 @@ type model struct {
 	spinner       spinner.Model
 	quitting      bool
 	status        string
+	statusID      int
 	pending       *torrent.Torrent
 	err           error
 	keys          keyMap
@@ -108,7 +109,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.pending != nil {
 			switch {
 			case key.Matches(msg, m.keys.approve):
-				cmd := removeDataCmd(m.ses, m.pending)
+				cmd = removeDataCmd(m.ses, m.pending)
 				m.pending = nil
 				m.status = ""
 				return m, cmd
@@ -152,7 +153,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			case key.Matches(msg, m.keys.remove):
 				return m, removeCmd(m.ses, t)
 			case key.Matches(msg, m.keys.removeData):
-				m.pending = t
+				m.pending = t // save pointer to pending torrent
+				m.statusID++  // orphan any previous status
 				name := truncate(t.Name(), 30) + "..."
 				m.status = fmt.Sprintf("Delete %q and its files? [y/N]", name)
 				return m, nil
@@ -182,15 +184,15 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, tickCmd() // arm a tick after each rows update
 	case statusMsg:
 		m.err = nil
-		m.status = msg.status
 		if msg.resetInput {
 			m.input.Reset()
 		}
-		return m, tea.Tick(5*time.Second, func(time.Time) tea.Msg {
-			return clearStatusMsg{}
-		})
+		cmd = m.setStatus(msg.status, 5*time.Second)
+		return m, cmd
 	case clearStatusMsg:
-		m.status = ""
+		if msg.id == m.statusID {
+			m.status = ""
+		}
 	case errMsg:
 		m.err = msg
 		m.status = ""
@@ -309,4 +311,13 @@ func truncate(s string, length int) string {
 		return s
 	}
 	return strings.TrimSpace(s[:length])
+}
+
+// setStatus shows a message and schedules its own clear.
+func (m *model) setStatus(s string, d time.Duration) tea.Cmd {
+	m.statusID++
+	m.status = s
+	return tea.Tick(d, func(time.Time) tea.Msg {
+		return clearStatusMsg{id: m.statusID}
+	})
 }
