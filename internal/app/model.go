@@ -144,18 +144,18 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 
 		// Focused table and selected row
-		if t, ok := m.selected(); ok && m.table.Focused() {
+		if tor, ok := m.selected(); ok && m.table.Focused() {
 			switch {
 			case key.Matches(msg, m.keys.stop):
-				return m, stopCmd(t)
+				return m, stopCmd(tor)
 			case key.Matches(msg, m.keys.start):
-				return m, startCmd(t)
+				return m, startCmd(tor)
 			case key.Matches(msg, m.keys.remove):
-				return m, removeCmd(m.ses, t)
+				return m, removeCmd(m.ses, tor)
 			case key.Matches(msg, m.keys.removeData):
-				m.pending = t // save pointer to pending torrent
-				m.statusID++  // orphan any previous status
-				name := truncate(t.Name(), 30) + "..."
+				m.pending = tor // save pointer to pending torrent
+				m.statusID++    // orphan any previous status
+				name := truncate(tor.Name(), 30) + "..."
 				m.status = fmt.Sprintf("Delete %q and its files? [y/N]", name)
 				return m, nil
 			}
