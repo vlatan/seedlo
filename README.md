@@ -1,4 +1,4 @@
-seedlo
+Seedlo
 ======
 
 Minimalist torrent client for the terminal in Go.
