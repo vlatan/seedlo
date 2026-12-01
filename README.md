@@ -1,7 +1,7 @@
 Seedlo
 ======
 
-Minimalist torrent client for the terminal in Go.
+Minimalist, high-performance torrent client for the terminal in Go.
 
 Features
 --------
