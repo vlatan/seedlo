@@ -62,3 +62,8 @@ seedlo --config /path/to/config.toml
 ```
 
 Or you can provide environment variables prefixed with `SEEDLO_` which take precedence.
+
+License
+-------
+
+[![License: MIT](https://img.shields.io/github/license/vlatan/seedlo?label=License)](/LICENSE "License: MIT")
