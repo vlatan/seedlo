@@ -41,12 +41,12 @@ func (m model) View() tea.View {
 		Render(m.table.View())
 
 	inputBox := baseStyle.BorderForeground(inputBorderColor).
-		Width(m.table.Width()+2). // account for horizontal padding
+		Width(lipgloss.Width(table)).
 		Padding(0, 1).
 		Render(m.input.View())
 
 	core := lipgloss.JoinVertical(lipgloss.Left, table, inputBox)
-	below := m.help.View(m.keys)
+	footer := m.help.View(m.keys)
 
 	var msg string
 	var msgColor color.Color
@@ -63,15 +63,15 @@ func (m model) View() tea.View {
 	if msg != "" {
 		statusLine := lipgloss.NewStyle().
 			Foreground(msgColor).
-			Width(m.table.Width() - 2).
+			Width(lipgloss.Width(footer)).
 			Align(lipgloss.Left).
 			Render(msg)
-		below = lipgloss.JoinVertical(lipgloss.Left, below, statusLine)
+		footer = lipgloss.JoinVertical(lipgloss.Left, footer, statusLine)
 	}
 
-	spacer := lipgloss.NewStyle().Height(lipgloss.Height(below)).Render("")
+	spacer := lipgloss.NewStyle().Height(lipgloss.Height(footer)).Render("")
 	pad := lipgloss.NewStyle().Height(3).Render("") // Raise the core from the true center
-	block := lipgloss.JoinVertical(lipgloss.Left, spacer, core, below, pad)
+	block := lipgloss.JoinVertical(lipgloss.Left, spacer, core, footer, pad)
 	str := lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, block)
 
 	v := tea.NewView(str)

@@ -8,6 +8,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/cenkalti/rain/v2/torrent"
+	"github.com/vlatan/seedlo/internal/build"
 )
 
 type model struct {
@@ -24,6 +25,7 @@ type model struct {
 	err           error
 	keys          keyMap
 	help          help.Model
+	version       string
 	cleanup       func()
 }
 
@@ -71,6 +73,7 @@ func newModel(ses *torrent.Session, cleanup func()) model {
 		spinner: sp,
 		keys:    keys,
 		help:    help.New(),
+		version: build.Version(),
 		cleanup: cleanup,
 	}
 }
