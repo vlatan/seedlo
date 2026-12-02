@@ -16,8 +16,8 @@ var (
 	infoColor      = lipgloss.Color("#22c55e")
 	warnColor      = lipgloss.Color("#eab308")
 	dangerColor    = lipgloss.Color("#ef4444")
-	baseStyle      = lipgloss.NewStyle().
-			BorderStyle(lipgloss.RoundedBorder())
+	headerStyle    = lipgloss.NewStyle().Align(lipgloss.Center).Faint(true)
+	baseStyle      = lipgloss.NewStyle().BorderStyle(lipgloss.RoundedBorder())
 )
 
 func (m model) View() tea.View {
@@ -40,12 +40,16 @@ func (m model) View() tea.View {
 	table := baseStyle.BorderForeground(tableBorderColor).
 		Render(m.table.View())
 
+	tableWidth := lipgloss.Width(table)
+
 	inputBox := baseStyle.BorderForeground(inputBorderColor).
-		Width(lipgloss.Width(table)).
+		Width(tableWidth).
 		Padding(0, 1).
 		Render(m.input.View())
 
-	core := lipgloss.JoinVertical(lipgloss.Left, table, inputBox)
+	version := headerStyle.Width(tableWidth).Render("seedlo", m.version)
+
+	core := lipgloss.JoinVertical(lipgloss.Left, version, table, inputBox)
 	footer := m.help.View(m.keys)
 
 	var msg string
@@ -63,7 +67,7 @@ func (m model) View() tea.View {
 	if msg != "" {
 		statusLine := lipgloss.NewStyle().
 			Foreground(msgColor).
-			Width(lipgloss.Width(core)).
+			Width(tableWidth).
 			Align(lipgloss.Left).
 			Render(msg)
 		footer = lipgloss.JoinVertical(lipgloss.Left, footer, statusLine)
