@@ -13,10 +13,13 @@ const maxDots = 3
 var (
 	maxTableHeight = 8
 	maxTableWidth  = 120
+	focusedColor   = lipgloss.Color("3")
+	blurredColor   = lipgloss.Color("240")
 	infoColor      = lipgloss.Color("#22c55e")
 	warnColor      = lipgloss.Color("#eab308")
 	dangerColor    = lipgloss.Color("#ef4444")
 	headerStyle    = lipgloss.NewStyle().Align(lipgloss.Center).Faint(true)
+	statusStyle    = lipgloss.NewStyle().Align(lipgloss.Left)
 	baseStyle      = lipgloss.NewStyle().BorderStyle(lipgloss.RoundedBorder())
 )
 
@@ -32,14 +35,12 @@ func (m model) View() tea.View {
 		return v
 	}
 
-	inputBorderColor, tableBorderColor := lipgloss.Color("3"), lipgloss.Color("240")
+	inputBorderColor, tableBorderColor := focusedColor, blurredColor
 	if m.table.Focused() {
-		inputBorderColor, tableBorderColor = lipgloss.Color("240"), lipgloss.Color("3")
+		inputBorderColor, tableBorderColor = blurredColor, focusedColor
 	}
 
-	table := baseStyle.BorderForeground(tableBorderColor).
-		Render(m.table.View())
-
+	table := baseStyle.BorderForeground(tableBorderColor).Render(m.table.View())
 	tableWidth := lipgloss.Width(table)
 
 	inputBox := baseStyle.BorderForeground(inputBorderColor).
@@ -65,11 +66,7 @@ func (m model) View() tea.View {
 	}
 
 	if msg != "" {
-		statusLine := lipgloss.NewStyle().
-			Foreground(msgColor).
-			Width(tableWidth).
-			Align(lipgloss.Left).
-			Render(msg)
+		statusLine := statusStyle.Foreground(msgColor).Width(tableWidth).Render(msg)
 		footer = lipgloss.JoinVertical(lipgloss.Left, footer, statusLine)
 	}
 
