@@ -31,12 +31,7 @@ universal_binaries:
 
 archives:
     - formats: [tar.gz]
-      name_template: >-
-          {{ .ProjectName }}_
-          {{- title .Os }}_
-          {{- if eq .Arch "amd64" }}x86_64
-          {{- else }}{{ .Arch }}{{ end }}
-          {{- if .Arm }}v{{ .Arm }}{{ end }}
+      name_template: "{{- .ProjectName }}_{{ .Version }}_{{ .Os }}"
       format_overrides:
           - goos: windows
             formats: [zip]
@@ -46,6 +41,9 @@ checksum:
 
 release:
     prerelease: auto
+
+snapshot:
+    version_template: "{{ incpatch .Version }}-next"
 
 changelog:
     sort: asc
