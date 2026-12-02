@@ -63,7 +63,7 @@ func (m model) View() tea.View {
 	if msg != "" {
 		statusLine := lipgloss.NewStyle().
 			Foreground(msgColor).
-			Width(lipgloss.Width(footer)).
+			Width(lipgloss.Width(core)).
 			Align(lipgloss.Left).
 			Render(msg)
 		footer = lipgloss.JoinVertical(lipgloss.Left, footer, statusLine)
