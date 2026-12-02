@@ -10,6 +10,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/cenkalti/rain/v2/torrent"
+	"github.com/vlatan/seedlo/internal/build"
 	"github.com/vlatan/seedlo/internal/config"
 )
 
@@ -23,11 +24,17 @@ func Run() error {
 		return err
 	}
 
-	defPath := filepath.Join(dir, "seedlo", "config.toml")
-	path := flag.String("config", defPath, "path to config file")
+	cfgDefPath := filepath.Join(dir, "seedlo", "config.toml")
+	cfgPath := flag.String("config", cfgDefPath, "path to config file")
+	showVersion := flag.Bool("version", false, "print version and exit")
 	flag.Parse()
 
-	cfg, err := config.Load(*path)
+	if *showVersion {
+		fmt.Println(build.Version())
+		return nil
+	}
+
+	cfg, err := config.Load(*cfgPath)
 	if err != nil {
 		return fmt.Errorf("config error: %w", err)
 	}
