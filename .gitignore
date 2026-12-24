@@ -2,6 +2,8 @@
 /bin
 /dist
 config.toml
+coverage.out
+coverage.html
 *.env
 *.log
 *.db

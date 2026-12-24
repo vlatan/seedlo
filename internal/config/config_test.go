@@ -1,8 +1,12 @@
 package config
 
 import (
+	"bytes"
+	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/BurntSushi/toml"
 )
 
 func TestDefault(t *testing.T) {
@@ -46,6 +50,96 @@ func TestExpandHome(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			if got := expandHome(tt.path, tt.home); got != tt.want {
 				t.Errorf("expandHome(%q, %q) = %q, want = %q", tt.path, tt.home, got, tt.want)
+			}
+		})
+	}
+}
+
+// isolate points HOME at a temp dir and blanks every variable Load reads.
+// Can't run this func in parallel tests - t.Parallel.
+func isolate(t *testing.T) string {
+	t.Helper()
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home) // Windows home
+	for _, k := range []string{"DOWNLOAD_DIR", "DB_FILE", "LOG_FILE", "FILE_PERMISSIONS", "DEBUG"} {
+		t.Setenv("SEEDLO_"+k, "")
+	}
+	return home
+}
+
+// writeFile writes new temp file with provided content
+func writeFile(t *testing.T, content []byte) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "config.toml")
+	if err := os.WriteFile(path, content, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+// writeConfig encodes v as TOML into a temp file.
+func writeConfig(t *testing.T, v any) string {
+	t.Helper()
+	var buf bytes.Buffer
+	if err := toml.NewEncoder(&buf).Encode(v); err != nil {
+		t.Fatal(err)
+	}
+	return writeFile(t, buf.Bytes())
+}
+
+func TestLoad(t *testing.T) {
+
+	home := isolate(t)
+	defaultConfig := Default(home)
+	fileConfig := Config{"/f/dl", "/f/db", "/f/log", "0600", true}
+	// tildeConfig := Config{DownloadDir: "~/dl", DBFile: "~/db"}
+
+	// env := map[string]string{
+	// 	"SEEDLO_DOWNLOAD_DIR":     "/e/dl",
+	// 	"SEEDLO_DB_FILE":          "/e/db",
+	// 	"SEEDLO_LOG_FILE":         "/e/log",
+	// 	"SEEDLO_FILE_PERMISSIONS": "0700",
+	// 	"SEEDLO_DEBUG":            "false",
+	// }
+
+	// envConfig := Config{
+	// 	DownloadDir:     env["SEEDLO_DOWNLOAD_DIR"],
+	// 	DBFile:          env["SEEDLO_DB_FILE"],
+	// 	LogFile:         env["SEEDLO_LOG_FILE"],
+	// 	FilePermissions: env["SEEDLO_FILE_PERMISSIONS"],
+	// 	Debug:           false,
+	// }
+
+	expandedConfig := defaultConfig
+	expandedConfig.DownloadDir = filepath.Join(home, "dl")
+	expandedConfig.DBFile = filepath.Join(home, "db")
+	expandedConfig.LogFile = filepath.Join(home, "log")
+
+	tests := []struct {
+		name string
+		file Config // written to a temp TOML file
+		env  map[string]string
+		want Config
+	}{
+		{name: "empty values fall back", file: Config{}, want: defaultConfig},
+		{name: "file overrides defaults", file: fileConfig, want: fileConfig},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			for k, v := range tt.env {
+				t.Setenv(k, v)
+			}
+
+			configFile := writeConfig(t, tt.file)
+			got, err := Load(configFile)
+			if err != nil {
+				t.Fatalf("Load: %v", err)
+			}
+
+			if got != tt.want {
+				t.Errorf("got = %+v, want = %+v", got, tt.want)
 			}
 		})
 	}
