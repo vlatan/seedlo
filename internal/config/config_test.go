@@ -2,8 +2,10 @@ package config
 
 import (
 	"bytes"
+	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
 	"testing"
 
 	"github.com/BurntSushi/toml"
@@ -93,23 +95,23 @@ func TestLoad(t *testing.T) {
 	home := isolate(t)
 	defaultConfig := Default(home)
 	fileConfig := Config{"/f/dl", "/f/db", "/f/log", "0600", true}
-	// tildeConfig := Config{DownloadDir: "~/dl", DBFile: "~/db"}
+	tildeConfig := Config{DownloadDir: "~/dl", DBFile: "~/db"}
 
-	// env := map[string]string{
-	// 	"SEEDLO_DOWNLOAD_DIR":     "/e/dl",
-	// 	"SEEDLO_DB_FILE":          "/e/db",
-	// 	"SEEDLO_LOG_FILE":         "/e/log",
-	// 	"SEEDLO_FILE_PERMISSIONS": "0700",
-	// 	"SEEDLO_DEBUG":            "false",
-	// }
+	env := map[string]string{
+		"SEEDLO_DOWNLOAD_DIR":     "/e/dl",
+		"SEEDLO_DB_FILE":          "/e/db",
+		"SEEDLO_LOG_FILE":         "/e/log",
+		"SEEDLO_FILE_PERMISSIONS": "0700",
+		"SEEDLO_DEBUG":            "false",
+	}
 
-	// envConfig := Config{
-	// 	DownloadDir:     env["SEEDLO_DOWNLOAD_DIR"],
-	// 	DBFile:          env["SEEDLO_DB_FILE"],
-	// 	LogFile:         env["SEEDLO_LOG_FILE"],
-	// 	FilePermissions: env["SEEDLO_FILE_PERMISSIONS"],
-	// 	Debug:           false,
-	// }
+	envConfig := Config{
+		DownloadDir:     env["SEEDLO_DOWNLOAD_DIR"],
+		DBFile:          env["SEEDLO_DB_FILE"],
+		LogFile:         env["SEEDLO_LOG_FILE"],
+		FilePermissions: env["SEEDLO_FILE_PERMISSIONS"],
+		Debug:           false,
+	}
 
 	expandedConfig := defaultConfig
 	expandedConfig.DownloadDir = filepath.Join(home, "dl")
@@ -124,6 +126,15 @@ func TestLoad(t *testing.T) {
 	}{
 		{name: "empty values fall back", file: Config{}, want: defaultConfig},
 		{name: "file overrides defaults", file: fileConfig, want: fileConfig},
+		{
+			name: "empty env var is ignored", file: fileConfig,
+			env: map[string]string{"SEEDLO_DB_FILE": ""}, want: fileConfig,
+		},
+		{name: "env overrides file", file: fileConfig, env: env, want: envConfig},
+		{
+			name: "tilde expanded", file: tildeConfig,
+			env: map[string]string{"SEEDLO_LOG_FILE": "~/log"}, want: expandedConfig,
+		},
 	}
 
 	for _, tt := range tests {
@@ -143,4 +154,57 @@ func TestLoad(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestLoad_MissingFile(t *testing.T) {
+	home := isolate(t)
+	got, err := Load(filepath.Join(t.TempDir(), "nope.toml"))
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if want := Default(home); got != want {
+		t.Errorf("got = %+v, want = %+v", got, want)
+	}
+}
+
+func TestLoad_Errors(t *testing.T) {
+	t.Run("no home dir", func(t *testing.T) {
+		isolate(t)
+		t.Setenv("HOME", "")
+		t.Setenv("USERPROFILE", "")
+		if _, err := Load("unused"); err == nil {
+			t.Fatal("want error")
+		}
+	})
+
+	t.Run("malformed toml", func(t *testing.T) {
+		isolate(t)
+		_, err := Load(writeFile(t, []byte("download_dir =")))
+		if _, ok := errors.AsType[toml.ParseError](err); !ok {
+			t.Fatalf("got = %v, want = toml.ParseError", err)
+		}
+	})
+
+	t.Run("wrong type", func(t *testing.T) {
+		isolate(t)
+		if _, err := Load(writeConfig(t, map[string]any{"debug": "yes"})); err == nil {
+			t.Fatal("want error")
+		}
+	})
+
+	t.Run("unreadable path", func(t *testing.T) {
+		isolate(t)
+		if _, err := Load(t.TempDir()); err == nil { // a directory
+			t.Fatal("want error")
+		}
+	})
+
+	t.Run("bad SEEDLO_DEBUG", func(t *testing.T) {
+		isolate(t)
+		t.Setenv("SEEDLO_DEBUG", "maybe")
+		_, err := Load(writeFile(t, nil))
+		if !errors.Is(err, strconv.ErrSyntax) {
+			t.Fatalf("got %v, want strconv.ErrSyntax", err)
+		}
+	})
 }

@@ -52,7 +52,7 @@ func Load(path string) (Config, error) {
 
 	// Decode a toml config file
 	if _, err := toml.DecodeFile(path, &cfg); err != nil && !errors.Is(err, fs.ErrNotExist) {
-		return cfg, err
+		return Config{}, err
 	}
 
 	// In case the toml config file contains empty strings as values
@@ -85,7 +85,7 @@ func Load(path string) (Config, error) {
 	if v := os.Getenv("SEEDLO_DEBUG"); v != "" {
 		b, err := strconv.ParseBool(v)
 		if err != nil {
-			return cfg, fmt.Errorf("SEEDLO_DEBUG: %w", err)
+			return Config{}, fmt.Errorf("SEEDLO_DEBUG: %w", err)
 		}
 		cfg.Debug = b
 	}
