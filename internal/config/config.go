@@ -34,7 +34,7 @@ func Default(home string) Config {
 
 // expandHome replaces the "~" symbol with full home path
 func expandHome(p, home string) string {
-	if p == "~" || strings.HasPrefix(p, "~/") {
+	if home != "" && (p == "~" || strings.HasPrefix(p, "~/")) {
 		return filepath.Join(home, p[1:])
 	}
 	return p
@@ -55,7 +55,7 @@ func Load(path string) (Config, error) {
 		return cfg, err
 	}
 
-	// In case the toml config fine contains empty strings as values
+	// In case the toml config file contains empty strings as values
 	if cfg.DownloadDir == "" {
 		cfg.DownloadDir = def.DownloadDir
 	}
