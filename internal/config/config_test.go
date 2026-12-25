@@ -208,3 +208,31 @@ func TestLoad_Errors(t *testing.T) {
 		}
 	})
 }
+
+// The key names are typed out on purpose: renaming a TOML tag must fail this test.
+func TestLoad_KeyNames(t *testing.T) {
+	isolate(t)
+	got, err := Load(writeConfig(t, map[string]any{
+		"download_dir":     "/k/dl",
+		"db_file":          "/k/db",
+		"log_file":         "/k/log",
+		"file_permissions": "0600",
+		"debug":            true,
+	}))
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := Config{
+		DownloadDir:     "/k/dl",
+		DBFile:          "/k/db",
+		LogFile:         "/k/log",
+		FilePermissions: "0600",
+		Debug:           true,
+	}
+
+	if got != want {
+		t.Errorf("got %+v, want %+v", got, want)
+	}
+}
