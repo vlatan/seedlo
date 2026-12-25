@@ -5,14 +5,16 @@ import (
 	"strings"
 )
 
-// Version is set at build time
+// version is set at build time
 var version = "dev"
 
-// String returns the best available version.
+// Version returns the best available version.
 func Version() string {
-	if version != "dev" {
+
+	if version != "dev" && version != "" {
 		return version
 	}
+
 	// Fallback for `go install ...@vX.Y.Z` and builds from a clone.
 	if bi, ok := debug.ReadBuildInfo(); ok {
 		v := bi.Main.Version
@@ -20,5 +22,6 @@ func Version() string {
 			return strings.TrimPrefix(v, "v") // match GoReleaser's format
 		}
 	}
+
 	return version
 }
