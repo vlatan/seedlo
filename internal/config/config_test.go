@@ -11,6 +11,23 @@ import (
 	"github.com/BurntSushi/toml"
 )
 
+func TestDefaultCfg(t *testing.T) {
+
+	homeDir := "/home/user/"
+	p := filepath.FromSlash
+
+	want := Config{
+		DownloadDir:     p(homeDir + "Downloads"),
+		DBFile:          p(homeDir + ".local/share/seedlo/session.db"),
+		LogFile:         p(homeDir + ".local/state/seedlo/seedlo.log"),
+		FilePermissions: "750",
+		Debug:           false,
+	}
+
+	if got := defaultCfg(p(homeDir)); got != want {
+		t.Errorf("Default() = %+v, want = %+v", got, want)
+	}
+}
 func TestExpandHome(t *testing.T) {
 
 	tests := []struct {
@@ -49,7 +66,13 @@ func isolate(t *testing.T) string {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home) // Windows home
-	for _, k := range []string{"DOWNLOAD_DIR", "DB_FILE", "LOG_FILE", "FILE_PERMISSIONS", "DEBUG"} {
+	for _, k := range []string{
+		"DOWNLOAD_DIR",
+		"DB_FILE",
+		"LOG_FILE",
+		"FILE_PERMISSIONS",
+		"DEBUG",
+	} {
 		t.Setenv("SEEDLO_"+k, "")
 	}
 	return home
@@ -78,15 +101,8 @@ func writeConfig(t *testing.T, v any) string {
 func TestLoad(t *testing.T) {
 
 	home := isolate(t)
-
-	defaultCfg := Config{
-		DownloadDir:     filepath.Join(home, "Downloads"),
-		DBFile:          filepath.Join(home, ".local/share/seedlo/session.db"),
-		LogFile:         filepath.Join(home, ".local/state/seedlo/seedlo.log"),
-		FilePermissions: "750",
-		Debug:           false,
-		loaded:          true, // need to set true for the want comparison
-	}
+	defaultCfg := defaultCfg(home)
+	defaultCfg.loaded = true
 
 	fileCfg := Config{
 		DownloadDir:     "/f/dl",
@@ -183,14 +199,8 @@ func TestLoad(t *testing.T) {
 func TestLoad_MissingFile(t *testing.T) {
 
 	home := isolate(t)
-	defaultCfg := Config{
-		DownloadDir:     filepath.Join(home, "Downloads"),
-		DBFile:          filepath.Join(home, ".local/share/seedlo/session.db"),
-		LogFile:         filepath.Join(home, ".local/state/seedlo/seedlo.log"),
-		FilePermissions: "750",
-		Debug:           false,
-		loaded:          true, // need to set true for the want comparison
-	}
+	defaultCfg := defaultCfg(home)
+	defaultCfg.loaded = true
 
 	got, err := Load(filepath.Join(t.TempDir(), "nope.toml"))
 	if err != nil {

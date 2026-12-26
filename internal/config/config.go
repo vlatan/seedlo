@@ -23,6 +23,16 @@ type Config struct {
 	loaded          bool
 }
 
+func defaultCfg(home string) Config {
+	return Config{
+		DownloadDir:     filepath.Join(home, "Downloads"),
+		DBFile:          filepath.Join(home, ".local/share/seedlo/session.db"),
+		LogFile:         filepath.Join(home, ".local/state/seedlo/seedlo.log"),
+		FilePermissions: "750",
+		Debug:           false,
+	}
+}
+
 func Load(path string) (Config, error) {
 
 	home, err := os.UserHomeDir()
@@ -30,14 +40,7 @@ func Load(path string) (Config, error) {
 		return Config{}, fmt.Errorf("cannot determine home dir: %w", err)
 	}
 
-	def := Config{
-		DownloadDir:     filepath.Join(home, "Downloads"),
-		DBFile:          filepath.Join(home, ".local/share/seedlo/session.db"),
-		LogFile:         filepath.Join(home, ".local/state/seedlo/seedlo.log"),
-		FilePermissions: "750",
-		Debug:           false,
-	}
-
+	def := defaultCfg(home)
 	cfg := def
 
 	// Decode a toml config file
@@ -49,12 +52,15 @@ func Load(path string) (Config, error) {
 	if cfg.DownloadDir == "" {
 		cfg.DownloadDir = def.DownloadDir
 	}
+
 	if cfg.DBFile == "" {
 		cfg.DBFile = def.DBFile
 	}
+
 	if cfg.LogFile == "" {
 		cfg.LogFile = def.LogFile
 	}
+
 	if cfg.FilePermissions == "" {
 		cfg.FilePermissions = def.FilePermissions
 	}
@@ -63,15 +69,19 @@ func Load(path string) (Config, error) {
 	if v := os.Getenv("SEEDLO_DOWNLOAD_DIR"); v != "" {
 		cfg.DownloadDir = v
 	}
+
 	if v := os.Getenv("SEEDLO_DB_FILE"); v != "" {
 		cfg.DBFile = v
 	}
+
 	if v := os.Getenv("SEEDLO_LOG_FILE"); v != "" {
 		cfg.LogFile = v
 	}
+
 	if v := os.Getenv("SEEDLO_FILE_PERMISSIONS"); v != "" {
 		cfg.FilePermissions = v
 	}
+
 	if v := os.Getenv("SEEDLO_DEBUG"); v != "" {
 		b, err := strconv.ParseBool(v)
 		if err != nil {
