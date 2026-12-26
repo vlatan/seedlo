@@ -147,38 +147,38 @@ func TestLoad(t *testing.T) {
 	expandedCfg.LogFile = filepath.Join(home, "log")
 
 	tests := []struct {
-		name string
-		file Config // written to a temp TOML file
-		env  map[string]string
-		want Config
+		name        string
+		fileContent Config // written to a temp TOML file
+		env         map[string]string
+		want        Config
 	}{
 		{
-			name: "empty values fall back",
-			file: Config{},
-			want: defaultCfg,
+			name:        "empty values fall back",
+			fileContent: Config{},
+			want:        defaultCfg,
 		},
 		{
-			name: "file overrides defaults",
-			file: fileCfg,
-			want: fileCfg,
+			name:        "file overrides defaults",
+			fileContent: fileCfg,
+			want:        fileCfg,
 		},
 		{
-			name: "empty env var is ignored",
-			file: fileCfg,
-			env:  map[string]string{"SEEDLO_DB_FILE": ""},
-			want: fileCfg,
+			name:        "empty env var is ignored",
+			fileContent: fileCfg,
+			env:         map[string]string{"SEEDLO_DB_FILE": ""},
+			want:        fileCfg,
 		},
 		{
-			name: "env overrides file",
-			file: fileCfg,
-			env:  env,
-			want: envCfg,
+			name:        "env overrides file",
+			fileContent: fileCfg,
+			env:         env,
+			want:        envCfg,
 		},
 		{
-			name: "tilde expanded",
-			file: tildeCfg,
-			env:  map[string]string{"SEEDLO_LOG_FILE": "~/log"},
-			want: expandedCfg,
+			name:        "tilde expanded",
+			fileContent: tildeCfg,
+			env:         map[string]string{"SEEDLO_LOG_FILE": "~/log"},
+			want:        expandedCfg,
 		},
 	}
 
@@ -188,7 +188,7 @@ func TestLoad(t *testing.T) {
 				t.Setenv(k, v)
 			}
 
-			cfgFile := writeFile(t, tt.file)
+			cfgFile := writeFile(t, tt.fileContent)
 			got, err := Load(cfgFile)
 			if err != nil {
 				t.Fatalf("Load: %v", err)
