@@ -9,6 +9,9 @@ import (
 	"testing"
 
 	"github.com/BurntSushi/toml"
+	"github.com/cenkalti/rain/v2/torrent"
+	"github.com/google/go-cmp/cmp"
+	"github.com/google/go-cmp/cmp/cmpopts"
 )
 
 func TestDefaultCfg(t *testing.T) {
@@ -214,6 +217,7 @@ func TestLoad_MissingFile(t *testing.T) {
 }
 
 func TestLoad_Errors(t *testing.T) {
+
 	t.Run("no home dir", func(t *testing.T) {
 		isolate(t)
 		t.Setenv("HOME", "")
@@ -285,5 +289,41 @@ func TestLoad_KeyNames(t *testing.T) {
 
 	if got != want {
 		t.Errorf("got %+v, want %+v", got, want)
+	}
+}
+
+func TestRain(t *testing.T) {
+
+	home := isolate(t)
+	cfg := defaultCfg(home)
+	cfg.Debug = true // to notice if the method missed to apply this
+	cfg.loaded = true
+
+	logFile, err := os.CreateTemp(t.TempDir(), "rain-*.log")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer logFile.Close()
+
+	want := torrent.DefaultConfig
+	want.DataDirIncludesTorrentID = false
+	want.RPCEnabled = false
+	want.DataDir = cfg.DownloadDir
+	want.Database = cfg.DBFile
+	want.FilePermissions = 0o750
+	want.Debug = cfg.Debug
+
+	got, err := cfg.Rain(logFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	ignore := cmpopts.IgnoreFields(torrent.Config{}, "CustomLogHandler")
+	if diff := cmp.Diff(want, got, ignore); diff != "" {
+		t.Errorf("Rain() mismatch (-want +got):\n%s", diff)
+	}
+
+	if got.CustomLogHandler == nil {
+		t.Error("CustomLogHandler is nil")
 	}
 }

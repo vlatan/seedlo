@@ -10,6 +10,7 @@ require (
 	github.com/cenkalti/log v1.0.0
 	github.com/cenkalti/rain/v2 v2.5.1
 	github.com/dustin/go-humanize v1.1.0
+	github.com/google/go-cmp v0.7.0
 )
 
 require (
