@@ -82,17 +82,8 @@ func isolate(t *testing.T) string {
 func writeFile(t *testing.T, v any) string {
 
 	t.Helper()
-
-	write := func(content []byte) string {
-		path := filepath.Join(t.TempDir(), "config.toml")
-		if err := os.WriteFile(path, content, 0o600); err != nil {
-			t.Fatal(err)
-		}
-		return path
-	}
-
 	if v == nil {
-		return write(nil)
+		v = make(map[string]any)
 	}
 
 	var buf bytes.Buffer
@@ -100,7 +91,12 @@ func writeFile(t *testing.T, v any) string {
 		t.Fatal(err)
 	}
 
-	return write(buf.Bytes())
+	path := filepath.Join(t.TempDir(), "config.toml")
+	if err := os.WriteFile(path, buf.Bytes(), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	return path
 }
 
 func TestLoad(t *testing.T) {
