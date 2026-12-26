@@ -6,9 +6,11 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/BurntSushi/toml"
+	clog "github.com/cenkalti/log"
 	"github.com/cenkalti/rain/v2/torrent"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
@@ -325,5 +327,18 @@ func TestRain(t *testing.T) {
 
 	if got.CustomLogHandler == nil {
 		t.Error("CustomLogHandler is nil")
+	}
+
+	// Check if the handler uses the provided log file
+	const msg = "probe"
+	got.CustomLogHandler.Handle(&clog.Record{Message: msg})
+
+	data, err := os.ReadFile(logFile.Name())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !strings.Contains(string(data), msg) {
+		t.Errorf("log file = %q, want it to contain %q", data, msg)
 	}
 }
