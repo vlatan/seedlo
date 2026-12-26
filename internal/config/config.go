@@ -106,10 +106,14 @@ func (c Config) Rain(logFile *os.File) (torrent.Config, error) {
 		)
 	}
 
-	perm, err := strconv.ParseUint(c.FilePermissions, 8, 32)
-	if err != nil {
+	perm, err := strconv.ParseUint(
+		strings.TrimPrefix(c.FilePermissions, "0o"), 8, 32,
+	)
+
+	if err != nil || perm == 0 || perm > 0o777 {
 		return torrent.Config{}, fmt.Errorf(
-			"file_permissions %q: must be octal like 750", c.FilePermissions,
+			"file_permissions %q: must be octal from 1 to 777",
+			c.FilePermissions,
 		)
 	}
 
