@@ -258,14 +258,16 @@ func TestLoad_Errors(t *testing.T) {
 func TestLoad_KeyNames(t *testing.T) {
 
 	isolate(t)
-	got, err := Load(writeConfig(t, map[string]any{
+
+	cfgFile := writeConfig(t, map[string]any{
 		"download_dir":     "/k/dl",
 		"db_file":          "/k/db",
 		"log_file":         "/k/log",
 		"file_permissions": "0600",
 		"debug":            true,
-	}))
+	})
 
+	got, err := Load(cfgFile)
 	if err != nil {
 		t.Fatal(err)
 	}
