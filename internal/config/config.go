@@ -20,24 +20,7 @@ type Config struct {
 	LogFile         string `toml:"log_file"`
 	FilePermissions string `toml:"file_permissions"`
 	Debug           bool   `toml:"debug"`
-}
-
-func Default(home string) Config {
-	return Config{
-		filepath.Join(home, "Downloads"),
-		filepath.Join(home, ".local/share/seedlo/session.db"),
-		filepath.Join(home, ".local/state/seedlo/seedlo.log"),
-		"750",
-		false,
-	}
-}
-
-// expandHome replaces the "~" symbol with full home path
-func expandHome(p, home string) string {
-	if home != "" && (p == "~" || strings.HasPrefix(p, "~/")) {
-		return filepath.Join(home, p[1:])
-	}
-	return p
+	loaded          bool
 }
 
 func Load(path string) (Config, error) {
@@ -47,7 +30,14 @@ func Load(path string) (Config, error) {
 		return Config{}, fmt.Errorf("cannot determine home dir: %w", err)
 	}
 
-	def := Default(home)
+	def := Config{
+		DownloadDir:     filepath.Join(home, "Downloads"),
+		DBFile:          filepath.Join(home, ".local/share/seedlo/session.db"),
+		LogFile:         filepath.Join(home, ".local/state/seedlo/seedlo.log"),
+		FilePermissions: "750",
+		Debug:           false,
+	}
+
 	cfg := def
 
 	// Decode a toml config file
@@ -93,11 +83,18 @@ func Load(path string) (Config, error) {
 	cfg.DownloadDir = expandHome(cfg.DownloadDir, home)
 	cfg.DBFile = expandHome(cfg.DBFile, home)
 	cfg.LogFile = expandHome(cfg.LogFile, home)
+	cfg.loaded = true
 
 	return cfg, nil
 }
 
 func (c Config) Rain(logFile *os.File) (torrent.Config, error) {
+
+	if !c.loaded {
+		return torrent.Config{}, errors.New(
+			"config must be loaded first with Load()",
+		)
+	}
 
 	perm, err := strconv.ParseUint(c.FilePermissions, 8, 32)
 	if err != nil {
@@ -115,4 +112,12 @@ func (c Config) Rain(logFile *os.File) (torrent.Config, error) {
 	rc.FilePermissions = fs.FileMode(perm)
 	rc.Debug = c.Debug
 	return rc, nil
+}
+
+// expandHome replaces the "~" symbol with full home path
+func expandHome(p, home string) string {
+	if home != "" && (p == "~" || strings.HasPrefix(p, "~/")) {
+		return filepath.Join(home, p[1:])
+	}
+	return p
 }

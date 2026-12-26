@@ -11,24 +11,6 @@ import (
 	"github.com/BurntSushi/toml"
 )
 
-func TestDefault(t *testing.T) {
-
-	homeDir := "/home/user/"
-	p := filepath.FromSlash
-
-	want := Config{
-		DownloadDir:     p(homeDir + "Downloads"),
-		DBFile:          p(homeDir + ".local/share/seedlo/session.db"),
-		LogFile:         p(homeDir + ".local/state/seedlo/seedlo.log"),
-		FilePermissions: "750",
-		Debug:           false,
-	}
-
-	if got := Default(p(homeDir)); got != want {
-		t.Errorf("Default() = %+v, want = %+v", got, want)
-	}
-}
-
 func TestExpandHome(t *testing.T) {
 
 	tests := []struct {
@@ -51,7 +33,10 @@ func TestExpandHome(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			if got := expandHome(tt.path, tt.home); got != tt.want {
-				t.Errorf("expandHome(%q, %q) = %q, want = %q", tt.path, tt.home, got, tt.want)
+				t.Errorf(
+					"expandHome(%q, %q) = %q, want = %q",
+					tt.path, tt.home, got, tt.want,
+				)
 			}
 		})
 	}
@@ -93,9 +78,30 @@ func writeConfig(t *testing.T, v any) string {
 func TestLoad(t *testing.T) {
 
 	home := isolate(t)
-	defaultConfig := Default(home)
-	fileConfig := Config{"/f/dl", "/f/db", "/f/log", "0600", true}
-	tildeConfig := Config{DownloadDir: "~/dl", DBFile: "~/db"}
+
+	defaultCfg := Config{
+		DownloadDir:     filepath.Join(home, "Downloads"),
+		DBFile:          filepath.Join(home, ".local/share/seedlo/session.db"),
+		LogFile:         filepath.Join(home, ".local/state/seedlo/seedlo.log"),
+		FilePermissions: "750",
+		Debug:           false,
+		loaded:          true, // need to set true for the want comparison
+	}
+
+	fileCfg := Config{
+		DownloadDir:     "/f/dl",
+		DBFile:          "/f/db",
+		LogFile:         "/f/log",
+		FilePermissions: "0600",
+		Debug:           true,
+		loaded:          true,
+	}
+
+	tildeCfg := Config{
+		DownloadDir: "~/dl",
+		DBFile:      "~/db",
+		loaded:      true,
+	}
 
 	env := map[string]string{
 		"SEEDLO_DOWNLOAD_DIR":     "/e/dl",
@@ -105,18 +111,19 @@ func TestLoad(t *testing.T) {
 		"SEEDLO_DEBUG":            "false",
 	}
 
-	envConfig := Config{
+	envCfg := Config{
 		DownloadDir:     env["SEEDLO_DOWNLOAD_DIR"],
 		DBFile:          env["SEEDLO_DB_FILE"],
 		LogFile:         env["SEEDLO_LOG_FILE"],
 		FilePermissions: env["SEEDLO_FILE_PERMISSIONS"],
 		Debug:           false,
+		loaded:          true,
 	}
 
-	expandedConfig := defaultConfig
-	expandedConfig.DownloadDir = filepath.Join(home, "dl")
-	expandedConfig.DBFile = filepath.Join(home, "db")
-	expandedConfig.LogFile = filepath.Join(home, "log")
+	expandedCfg := defaultCfg
+	expandedCfg.DownloadDir = filepath.Join(home, "dl")
+	expandedCfg.DBFile = filepath.Join(home, "db")
+	expandedCfg.LogFile = filepath.Join(home, "log")
 
 	tests := []struct {
 		name string
@@ -124,16 +131,33 @@ func TestLoad(t *testing.T) {
 		env  map[string]string
 		want Config
 	}{
-		{name: "empty values fall back", file: Config{}, want: defaultConfig},
-		{name: "file overrides defaults", file: fileConfig, want: fileConfig},
 		{
-			name: "empty env var is ignored", file: fileConfig,
-			env: map[string]string{"SEEDLO_DB_FILE": ""}, want: fileConfig,
+			name: "empty values fall back",
+			file: Config{},
+			want: defaultCfg,
 		},
-		{name: "env overrides file", file: fileConfig, env: env, want: envConfig},
 		{
-			name: "tilde expanded", file: tildeConfig,
-			env: map[string]string{"SEEDLO_LOG_FILE": "~/log"}, want: expandedConfig,
+			name: "file overrides defaults",
+			file: fileCfg,
+			want: fileCfg,
+		},
+		{
+			name: "empty env var is ignored",
+			file: fileCfg,
+			env:  map[string]string{"SEEDLO_DB_FILE": ""},
+			want: fileCfg,
+		},
+		{
+			name: "env overrides file",
+			file: fileCfg,
+			env:  env,
+			want: envCfg,
+		},
+		{
+			name: "tilde expanded",
+			file: tildeCfg,
+			env:  map[string]string{"SEEDLO_LOG_FILE": "~/log"},
+			want: expandedCfg,
 		},
 	}
 
@@ -157,12 +181,23 @@ func TestLoad(t *testing.T) {
 }
 
 func TestLoad_MissingFile(t *testing.T) {
+
 	home := isolate(t)
+	defaultCfg := Config{
+		DownloadDir:     filepath.Join(home, "Downloads"),
+		DBFile:          filepath.Join(home, ".local/share/seedlo/session.db"),
+		LogFile:         filepath.Join(home, ".local/state/seedlo/seedlo.log"),
+		FilePermissions: "750",
+		Debug:           false,
+		loaded:          true, // need to set true for the want comparison
+	}
+
 	got, err := Load(filepath.Join(t.TempDir(), "nope.toml"))
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
-	if want := Default(home); got != want {
+
+	if want := defaultCfg; got != want {
 		t.Errorf("got = %+v, want = %+v", got, want)
 	}
 }
@@ -211,6 +246,7 @@ func TestLoad_Errors(t *testing.T) {
 
 // The key names are typed out on purpose: renaming a TOML tag must fail this test.
 func TestLoad_KeyNames(t *testing.T) {
+
 	isolate(t)
 	got, err := Load(writeConfig(t, map[string]any{
 		"download_dir":     "/k/dl",
@@ -230,6 +266,7 @@ func TestLoad_KeyNames(t *testing.T) {
 		LogFile:         "/k/log",
 		FilePermissions: "0600",
 		Debug:           true,
+		loaded:          true,
 	}
 
 	if got != want {
