@@ -343,3 +343,30 @@ func TestRain(t *testing.T) {
 		t.Errorf("log file = %q, want it to contain %q", data, msg)
 	}
 }
+
+func TestRain_Errors(t *testing.T) {
+
+	home := isolate(t)
+	cfg := defaultCfg(home)
+	badFilePermsCfg := cfg
+	badFilePermsCfg.loaded = true
+	badFilePermsCfg.FilePermissions = "yes"
+
+	logFile, err := os.CreateTemp(t.TempDir(), "rain-*.log")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer logFile.Close()
+
+	t.Run("config not loaded", func(t *testing.T) {
+		if _, err := cfg.Rain(logFile); err == nil {
+			t.Fatal("want error")
+		}
+	})
+
+	t.Run("malformed file permissions", func(t *testing.T) {
+		if _, err := badFilePermsCfg.Rain(logFile); err == nil {
+			t.Fatal("want error")
+		}
+	})
+}
