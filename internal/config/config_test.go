@@ -78,24 +78,29 @@ func isolate(t *testing.T) string {
 	return home
 }
 
-// writeFile writes new temp file with provided content
-func writeFile(t *testing.T, content []byte) string {
-	t.Helper()
-	path := filepath.Join(t.TempDir(), "config.toml")
-	if err := os.WriteFile(path, content, 0o600); err != nil {
-		t.Fatal(err)
-	}
-	return path
-}
+// writeFile encodes v as TOML into a temp file
+func writeFile(t *testing.T, v any) string {
 
-// writeConfig encodes v as TOML into a temp file.
-func writeConfig(t *testing.T, v any) string {
 	t.Helper()
+
+	write := func(content []byte) string {
+		path := filepath.Join(t.TempDir(), "config.toml")
+		if err := os.WriteFile(path, content, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+
+	if v == nil {
+		return write(nil)
+	}
+
 	var buf bytes.Buffer
 	if err := toml.NewEncoder(&buf).Encode(v); err != nil {
 		t.Fatal(err)
 	}
-	return writeFile(t, buf.Bytes())
+
+	return write(buf.Bytes())
 }
 
 func TestLoad(t *testing.T) {
@@ -183,8 +188,8 @@ func TestLoad(t *testing.T) {
 				t.Setenv(k, v)
 			}
 
-			configFile := writeConfig(t, tt.file)
-			got, err := Load(configFile)
+			cfgFile := writeFile(t, tt.file)
+			got, err := Load(cfgFile)
 			if err != nil {
 				t.Fatalf("Load: %v", err)
 			}
@@ -232,7 +237,8 @@ func TestLoad_Errors(t *testing.T) {
 
 	t.Run("wrong type", func(t *testing.T) {
 		isolate(t)
-		if _, err := Load(writeConfig(t, map[string]any{"debug": "yes"})); err == nil {
+		cfgFile := writeFile(t, map[string]any{"debug": "yes"})
+		if _, err := Load(cfgFile); err == nil {
 			t.Fatal("want error")
 		}
 	})
@@ -259,7 +265,7 @@ func TestLoad_KeyNames(t *testing.T) {
 
 	isolate(t)
 
-	cfgFile := writeConfig(t, map[string]any{
+	cfgFile := writeFile(t, map[string]any{
 		"download_dir":     "/k/dl",
 		"db_file":          "/k/db",
 		"log_file":         "/k/log",
