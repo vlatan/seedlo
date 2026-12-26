@@ -307,6 +307,7 @@ func TestRain(t *testing.T) {
 	}
 	defer logFile.Close()
 
+	// Ommiting the handler, testing it separately below
 	want := torrent.DefaultConfig
 	want.DataDirIncludesTorrentID = false
 	want.RPCEnabled = false
