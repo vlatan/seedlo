@@ -113,6 +113,7 @@ func TestTruncate(t *testing.T) {
 		{"cut at space then trim", "abc def", 4, "abc"},
 		{"trim both sides", "  hello", 4, "he"},
 		{"zero length", "abc", 0, ""},
+		{"negative length", "abc", -1, ""},
 		{"empty input", "", 5, ""},
 	}
 

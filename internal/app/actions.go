@@ -30,6 +30,9 @@ func (m model) selected() (*torrent.Torrent, bool) {
 }
 
 func truncate(s string, length int) string {
+	if length <= 0 {
+		return ""
+	}
 	if length > len(s) {
 		return s
 	}
