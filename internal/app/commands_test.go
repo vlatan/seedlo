@@ -1,6 +1,7 @@
 package app
 
 import (
+	// #nosec G505 -- SHA-1 is part of the BitTorrent metainfo format; test data only
 	"crypto/sha1"
 	"errors"
 	"fmt"
@@ -54,6 +55,7 @@ func newTestSession(t *testing.T) *torrent.Session {
 func writeTorrentFile(t *testing.T, name string, length int64) string {
 	t.Helper()
 	numPieces := (length + testPieceLength - 1) / testPieceLength
+	// #nosec G401 -- piece hashes are SHA-1 by BitTorrent protocol; not used for security
 	pieceHash := sha1.Sum(make([]byte, testPieceLength))
 	pieces := make([]byte, 0, int(numPieces)*sha1.Size)
 	for range numPieces {
@@ -85,7 +87,7 @@ func addTestTorrent(t *testing.T, ses *torrent.Session, name string, length int6
 
 func addStoppedTorrentFile(t *testing.T, ses *torrent.Session, path string) *torrent.Torrent {
 	t.Helper()
-	f, err := os.Open(path)
+	f, err := os.Open(path) // #nosec G304 -- path is a test-created .torrent file in a temp dir
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -364,7 +366,7 @@ func TestStart(t *testing.T) {
 type failingStorageProvider struct{ err error }
 
 func (p failingStorageProvider) GetStorage(string) (storage.Storage, error) {
-	return failingStorage{p.err}, nil
+	return failingStorage(p), nil
 }
 
 type failingStorage struct{ err error }
