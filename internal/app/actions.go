@@ -23,7 +23,7 @@ func (m *model) resizeTable(total int) {
 
 func (m model) selected() (*torrent.Torrent, bool) {
 	i := m.table.Cursor()
-	if i < 0 || i >= len(m.torrents) {
+	if i >= len(m.torrents) {
 		return nil, false
 	}
 	return m.torrents[i], true
