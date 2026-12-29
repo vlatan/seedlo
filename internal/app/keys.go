@@ -89,7 +89,7 @@ var keys = keyMap{
 		key.WithKeys("y", "Y"),
 	),
 	cancel: key.NewBinding(
-		key.WithKeys("n", "N", "ecs"),
+		key.WithKeys("n", "N", "esc"),
 	),
 	toggleFocus: key.NewBinding(
 		key.WithKeys("tab"),

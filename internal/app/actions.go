@@ -23,13 +23,16 @@ func (m *model) resizeTable(total int) {
 
 func (m model) selected() (*torrent.Torrent, bool) {
 	i := m.table.Cursor()
-	if i < 0 || i >= len(m.torrents) {
+	if i >= len(m.torrents) {
 		return nil, false
 	}
 	return m.torrents[i], true
 }
 
 func truncate(s string, length int) string {
+	if length <= 0 {
+		return ""
+	}
 	if length > len(s) {
 		return s
 	}
